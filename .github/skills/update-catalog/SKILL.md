@@ -37,15 +37,15 @@ plan and ask. Proceed without another request when authority is clear.
 
 Author release facts and rendered release markup in `src/release-catalog.ts`.
 `index.html` is the source template. Keep its release-region markers so
-`src/render-catalog.ts` can expand them at build time. Update static latest-
-release fields in `index.html` when that release changes. Do not edit generated
+`src/render-catalog.ts` can expand them at build time. Do not edit generated
 `dist/` output by hand.
 
 1. Preserve the exact Bandcamp title, capitalization, date, and chronology.
    Completion criterion: The catalog matches the official release record.
 2. Keep the artist name as `eklipse`.
    Completion criterion: Every edited artist name is `eklipse`.
-3. Use only `https://eklipse-music.bandcamp.com/` project or album URLs for anchors.
+3. Use only `https://eklipse-music.bandcamp.com/` project, `/music` catalog, or
+   `/album/` URLs for anchors.
    Completion criterion: Every edited outbound anchor matches the allowlist.
 4. Add a Bandcamp player only for a current release in
    `currentReleaseLedger`.
@@ -60,10 +60,9 @@ release fields in `index.html` when that release changes. Do not edit generated
 8. Give each cover useful alternative text and stable dimensions.
    Completion criterion: Each edited cover has useful `alt`, `width`, and
    `height` values.
-9. Update static latest-release fields in `index.html` when the current first
-   release changes.
-   Completion criterion: The threshold title, cover, link, and metadata match
-   the first current release.
+9. When you add or change a release cover, generate a matching 768px texture
+   under `public/assets/covers/orbit/`.
+   Completion criterion: Each release cover has a derived 768px orbit texture.
 10. Update `PRODUCT.md` when the release count, chronology, or catalog evidence
     changes.
     Completion criterion: Product documentation matches the changed catalog contract.

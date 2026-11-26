@@ -10,10 +10,16 @@ colors:
   ember: "#ff6748"
   ember-deep: "#a93225"
   gold: "#e6b85e"
+  core: "#000000"
+  disk-hot: "#fff2dc"
   rule: "rgb(234 217 184 / 0.24)"
   panel: "rgb(11 10 8 / 0.96)"
+  card: "rgb(11 10 8 / 0.9)"
+  scrim: "rgb(8 7 6 / 0.84)"
   muted: "rgb(234 217 184 / 0.74)"
   faint: "rgb(234 217 184 / 0.6)"
+  hover-tint: "rgb(234 217 184 / 0.05)"
+  orbit-faint: "rgb(234 217 184 / 0.14)"
 typography:
   wordmark:
     fontFamily: "Syne, Trebuchet MS, sans-serif"
@@ -39,19 +45,37 @@ typography:
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "normal"
+  secondary:
+    fontFamily: "IBM Plex Sans, Segoe UI, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "normal"
+  meta:
+    fontFamily: "IBM Plex Sans, Segoe UI, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0.04em"
   label:
     fontFamily: "Syne, Trebuchet MS, sans-serif"
     fontSize: "0.69rem"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "0.12em"
+  error-display:
+    fontFamily: "Syne, Trebuchet MS, sans-serif"
+    fontSize: "clamp(3rem, 8vw, 4.5rem)"
+    fontWeight: 800
+    lineHeight: 0.92
+    letterSpacing: "-0.035em"
 rounded:
   sharp: "0"
   orbital: "50%"
 spacing:
   gutter: "28px"
-  index-width: "268px"
-  panel-width: "356px"
+  index-width: "252px"
+  panel-width: "372px"
   mobile-strip-height: "64px"
 components:
   primary-action:
@@ -73,7 +97,8 @@ components:
   bandcamp-player:
     backgroundColor: "{colors.void}"
     rounded: "{rounded.sharp}"
-    height: "7.5rem"
+    height: "120px"
+    maxWidth: "700px"
     width: "100%"
 ---
 
@@ -83,7 +108,8 @@ components:
 
 eklipse Orrery arranges the eleven official releases around a central WebGL
 black hole. Release year determines orbit radius along a broken radial axis.
-The left column holds the wordmark, summary, origin line, and catalog index.
+The left column holds the wordmark, summary, origin line, Bandcamp project link,
+and catalog index.
 The right panel presents the selected release, its paired relation link, its
 lazy Bandcamp player, and the direct Bandcamp action link.
 
@@ -116,12 +142,11 @@ holds.
 - **Soot** (`#12100d`): Use for base card backing and cover frame backing.
 - **Panel** (`rgb(11 10 8 / 0.96)`): Use for the floating release panel and
   collapsible mobile sheet.
-- **Bone** (`#ead9b8`): Use for body text, star particles, orbit lines, and axis
-  ticks.
+- **Bone** (`#ead9b8`): Use for body text, star particles, and orbit lines.
 - **Bright Bone** (`#f8ead0`): Use for wordmark, active titles, primary hover
   surface, and global focus outlines.
 - **Muted / Faint** (`rgb(234 217 184 / 0.74)` and `0.6`): Use for secondary
-  metadata, year labels, and axis captions.
+  metadata and year labels.
 - **Rule** (`rgb(234 217 184 / 0.24)`): Use for panel borders and index
   dividers.
 
@@ -141,7 +166,7 @@ keep zero border radius. Only black-hole geometry and orbits are circular.
   secondary edition subtitles such as `(remastered edition)` and
   `(original version)`.
 - **Body Font:** `IBM Plex Sans` 400–600 (`Segoe UI` fallback) for summaries,
-  descriptions, tabular years, and axis numbers.
+  descriptions, and tabular years.
 
 `public/assets/fonts.css` owns the self-hosted `Syne` and `IBM Plex Sans` font
 files for the main page and the error page.
@@ -151,7 +176,7 @@ files for the main page and the error page.
 - Panel and base-document release titles wrap naturally using
   `text-wrap: balance`. They do not shrink onto one forced row.
 - Every functional label size stays at or above `0.69rem` (`11px`).
-- Dates and orbit years use `font-variant-numeric: tabular-nums`.
+- Release dates and index or hover years use `font-variant-numeric: tabular-nums`.
 
 ## Layout and Orrery Components
 
@@ -164,22 +189,27 @@ photon-ring glow billboard render inside a seeded 1800-star sphere.
 ### Cover Plates and Orbits
 
 Each of the eleven releases orbits in the `y = 0` plane at Keplerian angular
-speed `0.5 * radius^-1.5` and uses a derived 768px cover texture from
-`public/assets/covers/orbit/`. A billboarded vertex shader pulls each plate
-toward the camera in depth only so orbit rings and tethers pass behind plates
-without changing projected plate size. Current editions use solid `Bone` orbits.
-Archive originals use dashed `Bone` orbits. Plates stay at least 96px wide on a
-`1440x900` desktop viewport and at least 56px wide on a `390x844` mobile
-viewport.
+speed `0.15 * radius^-1.5`. This slow speed keeps neighboring plates separated,
+and each plate uses a 768px cover texture from `public/assets/covers/orbit/`. A
+billboarded vertex shader pulls each plate toward the camera in depth only.
+Orbit rings and tethers pass behind plates without changing projected plate
+size. Current editions use solid `Bone` orbits. Archive originals use dashed
+`Bone` orbits.
 
-### Broken Year Axis
+Plate size stays constant per group and never encodes age. Current editions are
+one step larger than archive originals, and the selected plate scales by 1.3.
+Plates stay at least 48px wide on a `1440x900` desktop viewport and at least
+44px wide on a `390x844` mobile viewport. In focus, other plates fade to
+translucent and the focused plate draws last so no neighbor occludes it.
 
-Empty years from 2012 through 2019 are compressed by a broken radial scale
-(`radiusOfYear` in `src/orrery/layout.ts`). Two linear year bands (`2026–2020`
-and `2012–2006`) leave a visual gap crossed by two diagonal double-slash break
-ticks (`//`) and a DOM `2019–2012` marker. All eleven orbits fit inside the free
-desktop viewport area between the left index and right panel without hiding
-under UI panels. The legend matches this broken scale directly.
+### Orbit Radii
+
+Orbit radius follows release date on a broken radial scale (`radiusOfYear` in
+`src/orrery/layout.ts`). The scale compresses the empty 2012–2019 years so
+newer releases sit closer to the black hole. The scale is atmosphere, not a
+chart: no axis, tick, year label, or legend explains it. The catalog index
+carries the chronology. All eleven orbits fit inside the free desktop viewport
+area between the left index and right panel.
 
 ### Tethers
 
@@ -191,10 +221,12 @@ Three curved ember lines connect the three verified pairs:
 ### Catalog Index
 
 The catalog index `<nav>` uses real fragment links (`href="#release-<slug>"`)
-grouped under `Current editions` and `Original versions`. On desktop in Orrery
-mode it sits in the fixed left column. At `760px` and below it forms a fixed
-`64px` horizontal scroll strip along the bottom edge, followed by the full
-catalog Bandcamp link.
+grouped under `Releases` and `Original versions`. Archive rows omit the
+`(original version)` suffix because their group heading already says it. On
+desktop in Orrery mode it sits in the fixed left column. At `760px` and below
+it forms a fixed `64px` horizontal scroll strip along the bottom edge. The full
+catalog Bandcamp link follows the strip and points to the official `/music`
+catalog page.
 
 ### Release Panel and Collapsible Mobile Sheet
 
@@ -203,18 +235,21 @@ All inactive articles receive the `hidden` attribute so inactive lazy Bandcamp
 players do not load.
 
 At `760px` and below, the release panel becomes a collapsible bottom sheet
-above the horizontal index strip. By default it shows the cover link, metadata,
-title, `Details` toggle button (minimum `44px` target), and the primary
-Bandcamp action link. Expanding it reveals the description, relation link, and
-Bandcamp player. The Bandcamp primary action remains the strongest control in the
-panel.
+above the horizontal index strip. For current releases, the collapsed sheet
+shows the cover link, metadata, title, `Listen` toggle button (minimum `44px`
+target), and the primary Bandcamp action link. Expanding it reveals the
+description, relation link, and Bandcamp player. For archive originals, the
+single relation link stays visible inline without a toggle button. The Bandcamp
+primary action remains the strongest control in the panel.
 
-### Legend
+### Interaction Hint
 
-Desktop displays the broken-scale glyph
-(`Radius = release year (2026–2020 // 2011–2006)`), tether key, archive orbit
-key, and interaction hint centered along the bottom edge. Below `1100px`, the
-scale and key items hide and the concise interaction hint remains visible.
+A single unboxed hint, `Drag to orbit · click a cover` (`tap` on touch), sits
+centered along the bottom edge on desktop and under the header on phones. In
+focus it reads `Esc to return` on desktop and stays hidden on touch, where the
+panel's back button is visible. Once the visitor has selected a cover, the
+overview hint fades out for the rest of the visit. The only on-canvas label is
+the hover label (year and title) for the plate under the pointer.
 
 ### Base Document Fallback
 
@@ -231,12 +266,12 @@ static vector black hole (`.space-backdrop`), with `Introspection I
 - **Flights and Picking:** Selecting a release from the index, a plate click
   (pointer travel `<= 6px`), a relation link, or a deep hash `#release-<slug>`
   pauses that plate and smoothly flies the camera to its focus pose. Pressing
-  `Escape` or activating `Back to system` returns to the overview pose.
+  `Escape` or activating `All releases` returns to the overview pose.
 - **Keyboard Control:** Arrow keys, `Home`, and `End` move focus and selection
   through the index links.
 - **Reduced Motion:** When `prefers-reduced-motion: reduce` matches, orbits
-  freeze, damping turns off, camera flights snap immediately, CSS transitions
-  compress to `0.001ms`, the continuous `requestAnimationFrame` loop stops, and
+  freeze, damping turns off, camera flights snap immediately, and CSS
+  transitions turn off. The continuous `requestAnimationFrame` loop stops, and
   the scene renders one frame on demand for each interaction, texture load, or
   resize. Live changes to the media query stop or restart the loop immediately.
 
@@ -246,7 +281,7 @@ static vector black hole (`.space-backdrop`), with `Introspection I
 
 Every visible navigation or catalog control is a real link (`<a>`) with a valid
 fragment or Bandcamp destination. Only interactive UI state controls
-(`Back to system` and mobile sheet `Details`) use `<button>`.
+(`All releases` and mobile sheet `Listen` / `Hide`) use `<button>`.
 
 ### Focus System
 

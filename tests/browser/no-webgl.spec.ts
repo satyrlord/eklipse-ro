@@ -19,6 +19,19 @@ test("without WebGL, site stays in base catalog with zero console output and loa
     );
     expect(overflow, `${viewport.width}px no-WebGL overflow`).toBe(false);
 
+    if (viewport.width === 390) {
+      const stripClearance = await page.evaluate(() => {
+        const nav = document.querySelector("#catalog-index")!.getBoundingClientRect();
+        const first = document.querySelector(".index-link")!.getBoundingClientRect();
+        return {
+          top: first.top - nav.top,
+          bottom: nav.bottom - first.bottom,
+        };
+      });
+      expect(stripClearance.top).toBeGreaterThanOrEqual(7);
+      expect(stripClearance.bottom).toBeGreaterThanOrEqual(7);
+    }
+
     const images = page.locator(".release-cover-link img");
     for (let i = 0; i < (await images.count()); i += 1) {
       const image = images.nth(i);

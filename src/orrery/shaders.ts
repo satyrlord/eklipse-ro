@@ -90,6 +90,7 @@ export const PLATE_FRAGMENT_SHADER = `
 uniform sampler2D uMap;
 uniform float uSat;
 uniform float uDim;
+uniform float uAlpha;
 uniform float uEdgeA;
 uniform vec3 uEdge;
 varying vec2 vUv;
@@ -101,6 +102,6 @@ void main() {
   vec2 w = max(fwidth(vUv), vec2(0.00001));
   vec2 e = min(vUv, 1.0 - vUv) / w;
   float edge = 1.0 - smoothstep(1.0, 2.2, min(e.x, e.y));
-  gl_FragColor = vec4(mix(c, uEdge, edge * uEdgeA), 1.0);
+  gl_FragColor = vec4(mix(c, uEdge, edge * uEdgeA), uAlpha);
 }
 `;

@@ -120,8 +120,8 @@ not prove full STE compliance. Report the review method and its limits.
 - Require every allowed player source to start with
   `https://bandcamp.com/EmbeddedPlayer/`.
 - Keep archive originals link-only.
-- Restrict outbound anchors to `https://eklipse-music.bandcamp.com/` and its
-  `/album/` pages.
+- Restrict outbound anchors to `https://eklipse-music.bandcamp.com/`,
+  `https://eklipse-music.bandcamp.com/music`, and its `/album/` pages.
 - Allow internal fragment links for page navigation.
 - Allow `/` as the error page return link.
 - Self-host production assets when possible.

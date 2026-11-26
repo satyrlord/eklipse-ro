@@ -7,7 +7,6 @@ import {
   LineBasicMaterial,
   LineDashedMaterial,
   LineLoop,
-  LineSegments,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
@@ -29,13 +28,10 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { OrreryRelease } from "../release-catalog.ts";
 import {
-  AXIS_ANGLE_DEG,
   CAMERA_FOV_DEG,
   DRAG_CLICK_THRESHOLD_PX,
-  YEAR_BOTTOM,
-  YEAR_BREAK_HIGH,
-  YEAR_BREAK_LOW,
-  YEAR_TOP,
+  HOVERED_PLATE_SCALE,
+  SELECTED_PLATE_SCALE,
   computeFocusDistance,
   computeOverviewDistance,
   computeViewOffset,
@@ -68,6 +64,7 @@ export interface OrrerySceneOptions {
   isMobile: () => boolean;
   reducedMotionQuery: MediaQueryList;
   onSelect: (slug: string) => void;
+  onUnfocus: () => void;
   onContextLost: () => void;
 }
 
@@ -121,6 +118,17 @@ interface ActiveFlight {
   lift: number;
 }
 
+const ORRERY_COLORS = {
+  void: "#080706",
+  core: "#000000",
+  diskHot: "#fff2dc",
+  gold: "#e6b85e",
+  ember: "#ff6748",
+  emberDeep: "#a93225",
+  bone: "#ead9b8",
+  boneBright: "#f8ead0",
+} as const;
+
 function rgbColorVector(hex: string): Vector3 {
   const [r, g, b] = hexToRgbUnit(hex);
   return new Vector3(r, g, b);
@@ -145,26 +153,28 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     isMobile,
     reducedMotionQuery,
     onSelect,
+    onUnfocus,
     onContextLost,
   } = options;
 
   const palette = {
-    hot: rgbColorVector("#fff2dc"),
-    gold: rgbColorVector("#e6b85e"),
-    ember: rgbColorVector("#ff6748"),
-    deep: rgbColorVector("#a93225"),
-    bone: rgbColorVector("#ead9b8"),
-    bright: rgbColorVector("#f8ead0"),
+    hot: rgbColorVector(ORRERY_COLORS.diskHot),
+    gold: rgbColorVector(ORRERY_COLORS.gold),
+    ember: rgbColorVector(ORRERY_COLORS.ember),
+    deep: rgbColorVector(ORRERY_COLORS.emberDeep),
+    bone: rgbColorVector(ORRERY_COLORS.bone),
+    bright: rgbColorVector(ORRERY_COLORS.boneBright),
   };
 
   const rand = seededRandom(20010001);
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0x080706, 1);
+  renderer.setClearColor(ORRERY_COLORS.void, 1);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA_FOV_DEG, window.innerWidth / window.innerHeight, 0.1, 1200);
   const controls = new OrbitControls(camera, canvas);
+  canvas.style.removeProperty("cursor");
   controls.enableDamping = !reducedMotionQuery.matches;
   controls.dampingFactor = 0.07;
   controls.enablePan = false;
@@ -194,7 +204,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     const starGeometry = new BufferGeometry();
     starGeometry.setAttribute("position", new BufferAttribute(positions, 3));
     const starMaterial = new PointsMaterial({
-      color: 0xead9b8,
+      color: ORRERY_COLORS.bone,
       size: 1.3,
       sizeAttenuation: false,
       transparent: true,
@@ -209,7 +219,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   // Black hole: event core, accretion disk, photon ring
   {
     const coreGeo = new SphereGeometry(1, 64, 32);
-    const coreMat = new MeshBasicMaterial({ color: 0x000000 });
+    const coreMat = new MeshBasicMaterial({ color: ORRERY_COLORS.core });
     geometriesToDispose.push(coreGeo);
     materialsToDispose.push(coreMat);
     scene.add(new Mesh(coreGeo, coreMat));
@@ -259,75 +269,12 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   const glow = new Mesh(glowGeo, glowMat);
   scene.add(glow);
 
-  // Broken radial year axis (2026-2020 // 2012-2006)
   labelLayer.replaceChildren();
-  const yearLabels: Array<{ el: HTMLSpanElement; pos: Vector3 }> = [];
-  {
-    const axisAngle = MathUtils.degToRad(AXIS_ANGLE_DEG);
-    const axisDir = new Vector3(Math.cos(axisAngle), 0, Math.sin(axisAngle));
-    const axisPerp = new Vector3(-Math.sin(axisAngle), 0, Math.cos(axisAngle));
-    const axisPoints: Vector3[] = [
-      axisDir.clone().multiplyScalar(radiusOfYear(YEAR_TOP)),
-      axisDir.clone().multiplyScalar(radiusOfYear(YEAR_BREAK_HIGH)),
-      axisDir.clone().multiplyScalar(radiusOfYear(YEAR_BREAK_LOW)),
-      axisDir.clone().multiplyScalar(radiusOfYear(YEAR_BOTTOM)),
-    ];
-
-    const addYearTick = (y: number, labelSide: number) => {
-      const point = axisDir.clone().multiplyScalar(radiusOfYear(y));
-      const len = y % 2 === 0 ? 0.34 : 0.16;
-      axisPoints.push(point.clone().addScaledVector(axisPerp, -len), point.clone().addScaledVector(axisPerp, len));
-      if (y % 2 === 0 && y < YEAR_TOP) {
-        const label = document.createElement("span");
-        label.className = "ylabel";
-        label.textContent = String(y);
-        labelLayer.append(label);
-        yearLabels.push({ el: label, pos: point.clone().addScaledVector(axisPerp, 0.95 * labelSide) });
-      }
-    };
-
-    for (let y = YEAR_BREAK_HIGH; y <= YEAR_TOP; y += 1) {
-      addYearTick(y, y % 4 === 0 ? -1 : 1);
-    }
-    for (let y = YEAR_BOTTOM; y <= YEAR_BREAK_LOW; y += 1) {
-      addYearTick(y, y % 4 === 0 ? -1 : 1);
-    }
-
-    // Parallel diagonal break slashes across the empty 2019-2012 gap
-    const breakCenterRadius = (radiusOfYear(YEAR_BREAK_HIGH) + radiusOfYear(YEAR_BREAK_LOW)) / 2;
-    const slashHalfLength = 0.34;
-    const slashSkew = 0.2;
-    for (const r of [breakCenterRadius - 0.19, breakCenterRadius + 0.19]) {
-      const center = axisDir.clone().multiplyScalar(r);
-      axisPoints.push(
-        center.clone().addScaledVector(axisPerp, -slashHalfLength).addScaledVector(axisDir, -slashSkew),
-        center.clone().addScaledVector(axisPerp, slashHalfLength).addScaledVector(axisDir, slashSkew),
-      );
-    }
-    const breakLabel = document.createElement("span");
-    breakLabel.className = "ylabel ylabel--break";
-    breakLabel.textContent = "2019–2012";
-    labelLayer.append(breakLabel);
-    yearLabels.push({
-      el: breakLabel,
-      pos: axisDir.clone().multiplyScalar(breakCenterRadius).addScaledVector(axisPerp, 1.75),
-    });
-
-    const axisGeometry = new BufferGeometry().setFromPoints(axisPoints);
-    const axisMaterial = new LineBasicMaterial({
-      color: 0xead9b8,
-      transparent: true,
-      opacity: 0.34,
-      depthWrite: false,
-    });
-    geometriesToDispose.push(axisGeometry);
-    materialsToDispose.push(axisMaterial);
-    scene.add(new LineSegments(axisGeometry, axisMaterial));
-  }
 
   let demandRafId = 0;
   let rafId = 0;
   let renderCount = 0;
+  let lastRenderSync = 0;
   let lastTime = performance.now();
   let isRendering = false;
   let simTime = 0;
@@ -347,18 +294,27 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     });
   };
 
-  // Cover plates and orbits
+  // Cover plates and orbits (prioritize initial selected texture first)
   const textureLoader = new TextureLoader();
-  const plateGeo = new PlaneGeometry(1, 1);
-  geometriesToDispose.push(plateGeo);
-
-  const mobile = isMobile();
-  const bodies: PlateBody[] = releases.map((release) => {
+  const textureBySlug = new Map<string, Texture>();
+  const prioritizedReleases = [...releases].sort((a, b) =>
+    a.slug === initialSelected ? -1 : b.slug === initialSelected ? 1 : 0,
+  );
+  for (const release of prioritizedReleases) {
     const texture = textureLoader.load(`/assets/covers/orbit/${release.cover}`, () => {
       scheduleDemandRender();
     });
     texture.anisotropy = 4;
     texturesToDispose.push(texture);
+    textureBySlug.set(release.slug, texture);
+  }
+
+  const plateGeo = new PlaneGeometry(1, 1);
+  geometriesToDispose.push(plateGeo);
+
+  const mobile = isMobile();
+  const bodies: PlateBody[] = releases.map((release) => {
+    const texture = textureBySlug.get(release.slug)!;
 
     const archive = release.kind === "archive";
     const mat = new ShaderMaterial({
@@ -366,12 +322,15 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
         uMap: { value: texture },
         uSat: { value: archive ? 0.1 : 1 },
         uDim: { value: 1 },
+        uAlpha: { value: 1 },
         uEdge: { value: palette.bone.clone() },
         uEdgeA: { value: 0.5 },
         uLift: { value: 0 },
       },
       vertexShader: PLATE_VERTEX_SHADER,
       fragmentShader: PLATE_FRAGMENT_SHADER,
+      // Transparent so non-focused plates can fade out of the focused cover's sightline
+      transparent: true,
     });
     materialsToDispose.push(mat);
 
@@ -388,7 +347,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     const orbitGeo = new BufferGeometry().setFromPoints(orbitPts);
     const orbitMat = archive
       ? new LineDashedMaterial({
-          color: 0xead9b8,
+          color: ORRERY_COLORS.bone,
           dashSize: 0.45,
           gapSize: 0.4,
           transparent: true,
@@ -396,7 +355,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
           depthWrite: false,
         })
       : new LineBasicMaterial({
-          color: 0xead9b8,
+          color: ORRERY_COLORS.bone,
           transparent: true,
           opacity: 0.16,
           depthWrite: false,
@@ -422,12 +381,12 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       orbit,
       radius,
       archive,
-      size: plateWorldSize(radius, mobile),
+      size: plateWorldSize(archive, mobile),
       aspect: release.coverHeight / release.coverWidth,
       angle,
       omega: orbitAngularSpeed(radius),
       paused: release.slug === initialFocus,
-      scale: release.slug === initialSelected ? 1.14 : 1,
+      scale: release.slug === initialSelected ? SELECTED_PLATE_SCALE : 1,
       pos: initialPos,
     };
   });
@@ -446,7 +405,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     const attr = new BufferAttribute(new Float32Array(TETHER_SEGMENTS * 3), 3);
     tetherGeo.setAttribute("position", attr);
     const tetherMat = new LineBasicMaterial({
-      color: 0xff6748,
+      color: ORRERY_COLORS.ember,
       transparent: true,
       opacity: 0.4,
       depthWrite: false,
@@ -479,20 +438,19 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     tether.attr.needsUpdate = true;
   }
 
-  // Plate DOM labels
-  const selLabel = document.createElement("span");
-  selLabel.className = "plabel is-selected";
+  // Hover label: the only on-canvas text, naming a cover before the visitor commits to it
   const hovLabel = document.createElement("span");
   hovLabel.className = "plabel";
-  labelLayer.append(selLabel, hovLabel);
+  labelLayer.append(hovLabel);
 
   const offset = { x: 0, y: 0, tx: 0, ty: 0 };
   let free: RectBounds = { left: 0, right: window.innerWidth, top: 0, bottom: window.innerHeight };
+  let canvasRect = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
 
   function updateBodySizes(): void {
     const currentlyMobile = isMobile();
     for (const body of bodies) {
-      body.size = plateWorldSize(body.radius, currentlyMobile);
+      body.size = plateWorldSize(body.archive, currentlyMobile);
     }
   }
 
@@ -500,6 +458,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     const W = window.innerWidth;
     const H = window.innerHeight;
     renderer.setSize(W, H, false);
+    canvasRect = canvas.getBoundingClientRect();
     camera.aspect = W / H;
     free = getFreeRect();
     const targetOffset = computeViewOffset(W, H, free);
@@ -553,7 +512,10 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   }
 
   function flyTo(pose: Pose, durationMs: number): void {
-    if (reducedMotionQuery.matches) {
+    hoveredSlug = null;
+    const alreadyAtPose =
+      camera.position.distanceTo(pose.pos) < 0.01 && controls.target.distanceTo(pose.target) < 0.01;
+    if (reducedMotionQuery.matches || alreadyAtPose) {
       flight = null;
       camera.position.copy(pose.pos);
       controls.target.copy(pose.target);
@@ -584,13 +546,20 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   let downPoint: { x: number; y: number } | null = null;
 
   const setPointerFromEvent = (event: PointerEvent) => {
-    const rect = canvas.getBoundingClientRect();
-    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    pointer.set(
+      ((event.clientX - canvasRect.left) / Math.max(1, canvasRect.width)) * 2 - 1,
+      -((event.clientY - canvasRect.top) / Math.max(1, canvasRect.height)) * 2 + 1,
+    );
   };
 
   function hitTest(): string | null {
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(meshes, false)[0];
+    const hits = raycaster.intersectObjects(meshes, false);
+    // Faded plates in front of the focused cover must not steal its clicks
+    if (focusedSlug && hits.some((hit) => hit.object.userData.slug === focusedSlug)) {
+      return focusedSlug;
+    }
+    const hit = hits[0];
     return hit ? (hit.object.userData.slug as string) : null;
   }
 
@@ -614,18 +583,43 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     }
   };
 
+  const clearDragState = () => {
+    downPoint = null;
+    canvas.classList.remove("is-dragging");
+  };
+
+  const cancelFlight = () => {
+    if (!flight) {
+      return;
+    }
+    flight = null;
+    applyLimits(focusedSlug ? "focus" : "overview");
+    controls.enabled = true;
+  };
+
   const handlePointerDown = (event: PointerEvent) => {
+    if (event.pointerType === "mouse" && event.button !== 0) {
+      return;
+    }
+    cancelFlight();
+    hoveredSlug = null;
     downPoint = { x: event.clientX, y: event.clientY };
     canvas.classList.add("is-dragging");
+    canvas.classList.remove("is-hovering");
+    scheduleDemandRender();
+  };
+
+  const handleWheel = () => {
+    cancelFlight();
   };
 
   const handlePointerUp = (event: PointerEvent) => {
-    canvas.classList.remove("is-dragging");
-    if (!downPoint) {
+    const startPoint = downPoint;
+    clearDragState();
+    if (!startPoint) {
       return;
     }
-    const moved = Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y);
-    downPoint = null;
+    const moved = Math.hypot(event.clientX - startPoint.x, event.clientY - startPoint.y);
     if (moved > DRAG_CLICK_THRESHOLD_PX || event.target !== canvas) {
       return;
     }
@@ -633,13 +627,19 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     const hitSlug = hitTest();
     if (hitSlug) {
       onSelect(hitSlug);
+    } else if (focusedSlug) {
+      onUnfocus();
     }
   };
 
   canvas.addEventListener("pointermove", handlePointerMove);
   canvas.addEventListener("pointerleave", handlePointerLeave);
-  canvas.addEventListener("pointerdown", handlePointerDown);
+  canvas.addEventListener("pointerdown", handlePointerDown, { capture: true });
+  canvas.addEventListener("pointercancel", clearDragState);
+  canvas.addEventListener("lostpointercapture", clearDragState);
+  canvas.addEventListener("wheel", handleWheel, { capture: true, passive: true });
   window.addEventListener("pointerup", handlePointerUp);
+  window.addEventListener("blur", clearDragState);
 
   const handleControlsChange = () => {
     if (reducedMotionQuery.matches && !isRendering) {
@@ -650,19 +650,35 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
 
   const camUp = new Vector3();
   const projected = new Vector3();
+  const labelState = new WeakMap<HTMLElement, { visible: boolean; transform: string }>();
 
-  function placeLabel(element: HTMLElement, world: Vector3, show: boolean, clipToFree: boolean): void {
-    projected.copy(world).project(camera);
-    const x = ((projected.x + 1) / 2) * window.innerWidth;
-    const y = ((1 - projected.y) / 2) * window.innerHeight;
-    const outside =
-      clipToFree && (x < free.left + 12 || x > free.right - 12 || y < free.top + 12 || y > free.bottom - 12);
-    if (!show || outside || projected.z > 1 || projected.z < -1) {
-      element.style.visibility = "hidden";
+  function hideLabel(element: HTMLElement): void {
+    const cached = labelState.get(element);
+    if (cached && !cached.visible) {
       return;
     }
-    element.style.visibility = "visible";
-    element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
+    element.style.visibility = "hidden";
+    labelState.set(element, { visible: false, transform: cached?.transform ?? "" });
+  }
+
+  function placeLabel(element: HTMLElement, world: Vector3, show: boolean): void {
+    projected.copy(world).project(camera);
+    const x = Math.round(((projected.x + 1) / 2) * window.innerWidth * 2) / 2;
+    const y = Math.round(((1 - projected.y) / 2) * window.innerHeight * 2) / 2;
+    if (!show || projected.z > 1 || projected.z < -1) {
+      hideLabel(element);
+      return;
+    }
+    const transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
+    const cached = labelState.get(element);
+    if (cached && cached.visible && cached.transform === transform) {
+      return;
+    }
+    if (!cached?.visible) {
+      element.style.visibility = "visible";
+    }
+    element.style.transform = transform;
+    labelState.set(element, { visible: true, transform });
   }
 
   function renderFrame(now: number, advanceMotion: boolean): void {
@@ -726,6 +742,8 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
 
     if (pointerIn && !flight && !downPoint) {
       hoveredSlug = hitTest();
+    } else {
+      hoveredSlug = null;
     }
     canvas.classList.toggle("is-hovering", Boolean(hoveredSlug));
 
@@ -736,13 +754,21 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       const slug = body.release.slug;
       const isSelected = slug === selectedSlug;
       const isHovered = slug === hoveredSlug;
+      const isFocused = slug === focusedSlug;
+      const isPair = slug === pairOfSelected;
       const uniforms = body.mat.uniforms;
       const targetSat = body.archive && !isSelected && !isHovered ? 0.1 : 1;
-      const targetDim = focusedSlug && !isSelected && slug !== pairOfSelected ? 0.5 : 1;
-      const targetScale = isSelected ? 1.14 : isHovered ? 1.07 : 1;
+      const targetDim = focusedSlug && !isSelected && !isPair ? 0.4 : 1;
+      const targetAlpha = focusedSlug && !isFocused ? (isPair ? 0.5 : 0.14) : 1;
+      const targetScale = isSelected ? SELECTED_PLATE_SCALE : isHovered ? HOVERED_PLATE_SCALE : 1;
 
       (uniforms.uSat!.value as number) += (targetSat - (uniforms.uSat!.value as number)) * lerp;
       (uniforms.uDim!.value as number) += (targetDim - (uniforms.uDim!.value as number)) * lerp;
+      (uniforms.uAlpha!.value as number) += (targetAlpha - (uniforms.uAlpha!.value as number)) * lerp;
+      // Draw the focused cover last and on top so no neighbor occludes it.
+      body.mat.depthWrite = (uniforms.uAlpha!.value as number) > 0.98;
+      body.mat.depthTest = !isFocused;
+      body.mesh.renderOrder = isFocused ? 10 : 0;
       body.scale += (targetScale - body.scale) * lerp;
       (uniforms.uEdge!.value as Vector3).copy(isSelected ? palette.ember : isHovered ? palette.bright : palette.bone);
       uniforms.uEdgeA!.value = isSelected || isHovered ? 1 : 0.5;
@@ -750,8 +776,16 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       body.mesh.scale.set(body.size * body.scale, body.size * body.aspect * body.scale, 1);
 
       const orbitMat = body.orbit.material;
-      orbitMat.color.setHex(isSelected ? 0xff6748 : 0xead9b8);
-      orbitMat.opacity = isSelected ? 0.58 : slug === pairOfSelected ? 0.36 : body.archive ? 0.22 : 0.16;
+      orbitMat.color.set(isSelected ? ORRERY_COLORS.ember : ORRERY_COLORS.bone);
+      orbitMat.opacity = isSelected
+        ? 0.58
+        : slug === pairOfSelected
+          ? 0.36
+          : focusedSlug
+            ? 0.08
+            : body.archive
+              ? 0.22
+              : 0.16;
     }
 
     for (const tether of tethers) {
@@ -760,15 +794,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       tether.mat.opacity = active ? 0.95 : 0.32;
     }
 
-    const selectedBody = bodyBySlug.get(selectedSlug)!;
-    placeLabel(
-      selLabel,
-      tmpA.copy(selectedBody.pos).addScaledVector(camUp, (selectedBody.size * selectedBody.aspect * selectedBody.scale) / 2 + 0.28),
-      focusedSlug !== selectedSlug,
-      false,
-    );
-
-    const hoveredBody = hoveredSlug && hoveredSlug !== selectedSlug ? bodyBySlug.get(hoveredSlug) : undefined;
+    const hoveredBody = hoveredSlug && hoveredSlug !== focusedSlug ? bodyBySlug.get(hoveredSlug) : undefined;
     if (hoveredBody) {
       if (hovLabel.dataset.slug !== hoveredBody.release.slug) {
         buildPlateLabel(hovLabel, hoveredBody.release);
@@ -778,19 +804,17 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
         hovLabel,
         tmpB.copy(hoveredBody.pos).addScaledVector(camUp, (hoveredBody.size * hoveredBody.aspect * hoveredBody.scale) / 2 + 0.28),
         true,
-        false,
       );
     } else {
-      hovLabel.style.visibility = "hidden";
-    }
-
-    for (const item of yearLabels) {
-      placeLabel(item.el, item.pos, !focusedSlug, true);
+      hideLabel(hovLabel);
     }
 
     renderer.render(scene, camera);
     renderCount += 1;
-    canvas.dataset.renders = String(renderCount);
+    if (!advanceMotion || now - lastRenderSync >= 80) {
+      lastRenderSync = now;
+      canvas.dataset.renders = String(renderCount);
+    }
     isRendering = false;
   }
 
@@ -849,14 +873,22 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   };
 
   let wasMobile = isMobile();
+  let lastFreeWidth = 0;
+  let lastFreeHeight = 0;
   const handleRelayout = () => {
     updateBodySizes();
     layout();
     const nowMobile = isMobile();
-    if (nowMobile !== wasMobile) {
+    const freeWidth = free.right - free.left;
+    const freeHeight = free.bottom - free.top;
+    const sizeChanged = Math.abs(freeWidth - lastFreeWidth) > 12 || Math.abs(freeHeight - lastFreeHeight) > 12;
+    if ((nowMobile !== wasMobile || sizeChanged) && !downPoint) {
+      const crossedBreakpoint = nowMobile !== wasMobile;
       wasMobile = nowMobile;
+      lastFreeWidth = freeWidth;
+      lastFreeHeight = freeHeight;
       const focusedBody = focusedSlug ? bodyBySlug.get(focusedSlug) : undefined;
-      flyTo(focusedBody ? focusPose(focusedBody) : overviewPose(), 600);
+      flyTo(focusedBody ? focusPose(focusedBody) : overviewPose(), crossedBreakpoint ? 600 : 360);
     }
     scheduleDemandRender();
   };
@@ -883,9 +915,8 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
 
   // Initial pose
   layout(true);
-  const initialBody = bodyBySlug.get(selectedSlug)!;
-  buildPlateLabel(selLabel, initialBody.release);
-
+  lastFreeWidth = free.right - free.left;
+  lastFreeHeight = free.bottom - free.top;
   const focusedInitialBody = initialFocus ? bodyBySlug.get(initialFocus) : undefined;
   const initialPose = focusedInitialBody ? focusPose(focusedInitialBody) : overviewPose(-0.2);
 
@@ -908,7 +939,6 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   return {
     setSelected(slug: string) {
       selectedSlug = slug;
-      buildPlateLabel(selLabel, bodyBySlug.get(slug)!.release);
       scheduleDemandRender();
     },
     focus(slug: string) {
@@ -916,6 +946,9 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
         body.paused = body.release.slug === slug;
       }
       focusedSlug = slug;
+      layout();
+      lastFreeWidth = free.right - free.left;
+      lastFreeHeight = free.bottom - free.top;
       flyTo(focusPose(bodyBySlug.get(slug)!), 1500);
       scheduleDemandRender();
     },
@@ -924,6 +957,9 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
         body.paused = false;
       }
       focusedSlug = null;
+      layout();
+      lastFreeWidth = free.right - free.left;
+      lastFreeHeight = free.bottom - free.top;
       flyTo(overviewPose(), 1500);
       scheduleDemandRender();
     },
@@ -940,10 +976,15 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerleave", handlePointerLeave);
-      canvas.removeEventListener("pointerdown", handlePointerDown);
+      canvas.removeEventListener("pointerdown", handlePointerDown, { capture: true });
+      canvas.removeEventListener("pointercancel", clearDragState);
+      canvas.removeEventListener("lostpointercapture", clearDragState);
+      canvas.removeEventListener("wheel", handleWheel, { capture: true });
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("blur", clearDragState);
       controls.removeEventListener("change", handleControlsChange);
       controls.dispose();
+      canvas.style.removeProperty("cursor");
       for (const geometry of geometriesToDispose) {
         geometry.dispose();
       }

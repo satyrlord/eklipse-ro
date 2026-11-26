@@ -6,6 +6,7 @@
     <meta name="description" content="eklipse is a Romanian underground electronic music project blending ambient layers, syncopated beats, piano, cello, and raving madness." />
     <meta name="theme-color" content="#080706" />
     <title>eklipse — Underground electronic music</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/fonts.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -24,17 +25,17 @@
     <svg class="space-backdrop" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <radialGradient id="space-field" cx="56%" cy="38%" r="72%">
-          <stop offset="0" stop-color="#17110d" />
-          <stop offset="0.34" stop-color="#0a0a0f" />
-          <stop offset="0.72" stop-color="#050507" />
-          <stop offset="1" stop-color="#030304" />
+          <stop offset="0" class="space-stop--center" />
+          <stop offset="0.34" class="space-stop--mid" />
+          <stop offset="0.72" class="space-stop--outer" />
+          <stop offset="1" class="space-stop--edge" />
         </radialGradient>
         <linearGradient id="accretion-flow" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#ff6748" stop-opacity="0" />
-          <stop offset="0.22" stop-color="#ff6748" stop-opacity="0.38" />
-          <stop offset="0.52" stop-color="#f8ead0" stop-opacity="0.74" />
-          <stop offset="0.78" stop-color="#e6b85e" stop-opacity="0.44" />
-          <stop offset="1" stop-color="#e6b85e" stop-opacity="0" />
+          <stop offset="0" class="disk-stop--ember-0" />
+          <stop offset="0.22" class="disk-stop--ember" />
+          <stop offset="0.52" class="disk-stop--bright" />
+          <stop offset="0.78" class="disk-stop--gold" />
+          <stop offset="1" class="disk-stop--gold-0" />
         </linearGradient>
       </defs>
       <rect width="1600" height="1000" fill="url(#space-field)" />
@@ -56,15 +57,15 @@
       <div class="orrery-column">
         <header class="site-header">
           <h1 class="wordmark">eklipse</h1>
-          <p class="project-summary">Underground electronic music from Romania. Ambient layers and syncopated beats meet piano, cello, and raving madness.</p>
-          <p class="project-origin">Since 2001 · Iasi to Brasov</p>
+          <p class="project-summary">Underground electronic music from Romania. Ambient layers, syncopated beats, piano, cello, and raving madness.</p>
+          <p class="project-origin">Since 2001 · Iasi, now Brasov</p>
           <a class="text-link project-link" href="https://eklipse-music.bandcamp.com/">eklipse on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
         </header>
 
         <nav class="catalog-index" id="catalog-index" aria-label="Catalog">
           <!-- catalog-index:begin -->
           <!-- catalog-index:end -->
-          <a class="text-link catalog-link" href="https://eklipse-music.bandcamp.com/">Full catalog on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+          <a class="text-link catalog-link" href="https://eklipse-music.bandcamp.com/music">Full catalog on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
         </nav>
       </div>
 
@@ -76,18 +77,16 @@
         <!-- archive-track:begin -->
         <!-- archive-track:end -->
       </main>
+      <p class="sr-only" id="orrery-status" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
 
-    <div class="orrery-legend" id="legend">
-      <span class="lg-item"><i class="lg-scale" aria-hidden="true"></i>Radius = release year (2026–2020 // 2011–2006)</span>
-      <span class="lg-item"><i class="lg-tether" aria-hidden="true"></i>Original and remaster</span>
-      <span class="lg-item"><i class="lg-dash" aria-hidden="true"></i>Original version orbit</span>
-      <span class="lg-hint" id="orrery-hint">Drag to orbit. Scroll to zoom. Select a cover.</span>
-    </div>
+    <aside class="orrery-legend" id="legend" aria-label="Interaction hint">
+      <span class="lg-hint" id="orrery-hint">Drag to orbit · click a cover</span>
+    </aside>
 
     <footer class="site-footer">
       <span class="footer-brand"><span class="footer-wordmark">eklipse</span><span class="footer-place">Brasov, Romania</span></span>
-      <a class="text-link" href="https://eklipse-music.bandcamp.com/">Full catalog on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+      <a class="text-link" href="https://eklipse-music.bandcamp.com/music">Full catalog on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
     </footer>
   </body>
 </html>

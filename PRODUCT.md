@@ -64,7 +64,9 @@ remain in a labeled archive group.
 - In the Orrery view, one active release panel displays one release at a time
   and loads at most one Bandcamp player at a time.
 - At 760px and below in the Orrery view, the release panel becomes a
-  collapsible bottom sheet above a horizontal catalog index.
+  collapsible bottom sheet above a horizontal catalog index. The mobile view
+  keeps the project summary, location line, and inline archive relation links
+  visible.
 - All links open in the same browser tab.
 - English is the sole interface and metadata language.
 - A short project description and a short description for every current release.

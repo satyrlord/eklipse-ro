@@ -54,10 +54,11 @@ test("self-hosted font and runtime licenses ship with the site assets", async ()
 });
 
 test("every release ships both a full 1200px cover and a derived orbit texture", async () => {
-  await Promise.all(
-    orreryReleases.flatMap((release) => [
+  await Promise.all([
+    access(new URL("../public/assets/favicon.svg", import.meta.url)),
+    ...orreryReleases.flatMap((release) => [
       access(new URL(`../public/assets/covers/${release.cover}`, import.meta.url)),
       access(new URL(`../public/assets/covers/orbit/${release.cover}`, import.meta.url)),
     ]),
-  );
+  ]);
 });

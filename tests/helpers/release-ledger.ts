@@ -1,5 +1,6 @@
 export {
   archiveReleaseLedger,
+  bandcampCatalogUrl,
   bandcampProjectUrl,
   currentReleaseLedger,
   releaseLedger,

@@ -9,6 +9,7 @@ const root = document.documentElement;
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileQuery = window.matchMedia(`(max-width: ${DESKTOP_BREAKPOINT}px)`);
 const validSlugs = new Set(orreryReleases.map((release) => release.slug));
+const releaseBySlug = new Map(orreryReleases.map((release) => [release.slug, release]));
 const defaultSlug = orreryReleases[0]!.slug;
 
 const canvas = document.querySelector<HTMLCanvasElement>("#scene")!;
@@ -19,24 +20,24 @@ const indexNav = document.querySelector<HTMLElement>("#catalog-index")!;
 const releasesPanel = document.querySelector<HTMLElement>("#releases")!;
 const wordmarkEl = document.querySelector<HTMLElement>(".wordmark")!;
 const summaryEl = document.querySelector<HTMLElement>(".project-summary")!;
+const legendEl = document.querySelector<HTMLElement>("#legend")!;
 const hintEl = document.querySelector<HTMLElement>("#orrery-hint")!;
+const statusEl = document.querySelector<HTMLElement>("#orrery-status")!;
 
 const indexLinks = [...document.querySelectorAll<HTMLAnchorElement>(".index-link")];
 const releaseCards = [...document.querySelectorAll<HTMLElement>(".release-card")];
 const indexLinkBySlug = new Map(indexLinks.map((link) => [link.dataset.release!, link]));
 
-if (window.matchMedia("(hover: none)").matches) {
-  hintEl.textContent = "Drag to orbit. Tap a cover.";
-}
+const isTouchInput = window.matchMedia("(hover: none)").matches;
 
 function supportsWebGL(): boolean {
   try {
     const probe = document.createElement("canvas");
-    const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+    const gl = probe.getContext("webgl2");
     if (!gl) {
       return false;
     }
-    (gl as WebGLRenderingContext).getExtension("WEBGL_lose_context")?.loseContext();
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     return true;
   } catch {
     return false;
@@ -55,6 +56,15 @@ function needsFlowingText(): boolean {
     Number.parseFloat(summaryStyle.letterSpacing),
     Number.parseFloat(summaryStyle.wordSpacing),
   ]);
+}
+
+function syncMobileLegendTop(): void {
+  if (mobileQuery.matches && root.classList.contains("orrery-on")) {
+    const headerBottom = headerEl.getBoundingClientRect().bottom;
+    legendEl.style.top = `${Math.ceil(headerBottom) + 6}px`;
+  } else {
+    legendEl.style.removeProperty("top");
+  }
 }
 
 function measureFreeRect(): RectBounds {
@@ -86,23 +96,111 @@ const state: {
 let sceneApi: OrrerySceneApi | null = null;
 let mountGeneration = 0;
 
+// Retire the overview hint after the visitor selects one cover.
+let hintRetired = false;
+
+function syncOrreryHint(): void {
+  let text = "";
+  if (state.focused) {
+    text = isTouchInput ? "" : "Esc to return";
+  } else if (!hintRetired) {
+    text = isTouchInput ? "Drag to orbit · tap a cover" : "Drag to orbit · click a cover";
+  }
+  hintEl.classList.toggle("is-quiet", text === "");
+  if (text) {
+    hintEl.textContent = text;
+    legendEl.removeAttribute("aria-hidden");
+  } else {
+    legendEl.setAttribute("aria-hidden", "true");
+  }
+}
+
+syncOrreryHint();
+
+const playerFrames = [...document.querySelectorAll<HTMLIFrameElement>(".bandcamp-player")];
+const playerSources = new Map(playerFrames.map((frame) => [frame, frame.getAttribute("src") ?? ""]));
+let playerTimer = 0;
+
+function cancelPendingPlayer(): void {
+  if (playerTimer) {
+    window.clearTimeout(playerTimer);
+    playerTimer = 0;
+  }
+}
+
+function activateFrame(frame: HTMLIFrameElement): void {
+  const src = playerSources.get(frame);
+  if (src && frame.getAttribute("src") !== src) {
+    frame.setAttribute("src", src);
+  }
+}
+
+function syncOrreryPlayers(deferActive = false): void {
+  cancelPendingPlayer();
+  for (const card of releaseCards) {
+    const frame = card.querySelector<HTMLIFrameElement>(".bandcamp-player");
+    if (!frame) {
+      continue;
+    }
+    if (card.dataset.release !== state.selected) {
+      frame.removeAttribute("src");
+    } else if (!deferActive) {
+      activateFrame(frame);
+    }
+  }
+  if (deferActive) {
+    const activeFrame = releaseCards
+      .find((card) => card.dataset.release === state.selected)
+      ?.querySelector<HTMLIFrameElement>(".bandcamp-player");
+    if (activeFrame) {
+      playerTimer = window.setTimeout(() => {
+        playerTimer = 0;
+        if (root.classList.contains("orrery-on")) {
+          activateFrame(activeFrame);
+        }
+      }, 250);
+    }
+  }
+}
+
+function restoreAllPlayers(): void {
+  cancelPendingPlayer();
+  for (const frame of playerFrames) {
+    activateFrame(frame);
+  }
+}
+
 function syncSheetControls(): void {
   releasesPanel.classList.toggle("is-sheet-expanded", state.sheetExpanded);
+  const mobileOrrery = mobileQuery.matches && root.classList.contains("orrery-on");
   for (const card of releaseCards) {
-    const toggle = card.querySelector<HTMLButtonElement>(".sheet-toggle")!;
+    const toggle = card.querySelector<HTMLButtonElement>(".sheet-toggle");
+    if (!toggle) {
+      continue;
+    }
+    if (!mobileOrrery) {
+      toggle.hidden = true;
+      continue;
+    }
     toggle.hidden = false;
     toggle.setAttribute("aria-expanded", String(state.sheetExpanded));
-    toggle.textContent = state.sheetExpanded ? "Hide details" : "Details";
+    toggle.textContent = state.sheetExpanded ? "Hide" : "Listen";
+    toggle.setAttribute("aria-label", state.sheetExpanded ? "Hide release details" : "Listen and release details");
   }
 }
 
 function syncBaseDocumentView(): void {
-  root.classList.remove("orrery-on");
+  root.classList.remove("orrery-on", "orrery-focused");
+  legendEl.style.removeProperty("top");
+  legendEl.setAttribute("aria-hidden", "true");
   releasesPanel.classList.remove("is-sheet-expanded");
   for (const card of releaseCards) {
     card.hidden = false;
     card.querySelector<HTMLButtonElement>(".panel-back")!.hidden = true;
-    card.querySelector<HTMLButtonElement>(".sheet-toggle")!.hidden = true;
+    const toggle = card.querySelector<HTMLButtonElement>(".sheet-toggle");
+    if (toggle) {
+      toggle.hidden = true;
+    }
   }
   for (const link of indexLinks) {
     link.removeAttribute("aria-current");
@@ -110,6 +208,7 @@ function syncBaseDocumentView(): void {
 }
 
 function syncOrreryPanelView(): void {
+  root.classList.toggle("orrery-focused", Boolean(state.focused));
   for (const card of releaseCards) {
     const slug = card.dataset.release;
     const active = slug === state.selected;
@@ -123,7 +222,9 @@ function syncOrreryPanelView(): void {
       link.removeAttribute("aria-current");
     }
   }
+  syncOrreryHint();
   syncSheetControls();
+  syncMobileLegendTop();
 }
 
 function updateUrlHash(slug: string | null): void {
@@ -134,10 +235,19 @@ function updateUrlHash(slug: string | null): void {
   }
 }
 
-function selectRelease(slug: string, updateHash = true): void {
+function announceStatus(message: string): void {
+  statusEl.textContent = message;
+}
+
+function selectRelease(slug: string, updateHash = true, deferPlayer = false): void {
+  hintRetired = true;
   state.selected = slug;
   state.focused = slug;
   syncOrreryPanelView();
+  syncOrreryPlayers(deferPlayer);
+
+  const release = releaseBySlug.get(slug)!;
+  announceStatus(`Selected ${release.title}, ${release.dateLabel}.`);
 
   if (mobileQuery.matches) {
     indexLinkBySlug.get(slug)!.scrollIntoView({
@@ -159,10 +269,16 @@ function unfocusRelease(): void {
   if (!state.focused) {
     return;
   }
+  const restoreFromBack =
+    document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("panel-back");
   state.focused = null;
   syncOrreryPanelView();
+  announceStatus("Returned to full catalog overview.");
   updateUrlHash(null);
   sceneApi?.unfocus();
+  if (restoreFromBack) {
+    indexLinkBySlug.get(state.selected)!.focus();
+  }
 }
 
 async function mountScene(): Promise<void> {
@@ -183,6 +299,7 @@ async function mountScene(): Promise<void> {
       isMobile: () => mobileQuery.matches,
       reducedMotionQuery,
       onSelect: (slug) => selectRelease(slug),
+      onUnfocus: () => unfocusRelease(),
       onContextLost: () => {
         hasWebGL = false;
         disableOrrery();
@@ -190,6 +307,7 @@ async function mountScene(): Promise<void> {
     });
   } catch {
     if (generation === mountGeneration) {
+      hasWebGL = false;
       disableOrrery();
     }
   }
@@ -199,12 +317,32 @@ function disableOrrery(): void {
   mountGeneration += 1;
   sceneApi?.dispose();
   sceneApi = null;
+  restoreAllPlayers();
   syncBaseDocumentView();
 }
 
 function enableOrrery(): void {
+  const currentHashSlug = releaseSlugFromHash(window.location.hash, validSlugs);
+  if (currentHashSlug) {
+    state.selected = currentHashSlug;
+    state.focused = currentHashSlug;
+  } else if (window.location.hash === "" || window.location.hash === "#releases") {
+    state.focused = null;
+  }
   root.classList.add("orrery-on");
   syncOrreryPanelView();
+  syncOrreryPlayers(false);
+  if (mobileQuery.matches) {
+    if (state.focused) {
+      indexLinkBySlug.get(state.selected)!.scrollIntoView({
+        inline: "center",
+        block: "nearest",
+        behavior: "auto",
+      });
+    } else {
+      indexNav.scrollLeft = 0;
+    }
+  }
   void mountScene();
 }
 
@@ -217,6 +355,12 @@ function syncTextMode(): void {
   }
   if (hasWebGL && !root.classList.contains("orrery-on")) {
     enableOrrery();
+    return;
+  }
+  if (root.classList.contains("orrery-on")) {
+    syncSheetControls();
+    syncMobileLegendTop();
+    sceneApi?.relayout();
   }
 }
 
@@ -252,8 +396,11 @@ indexNav.addEventListener("keydown", (event) => {
   }
   event.preventDefault();
   const nextLink = indexLinks[nextIndex]!;
+  const nextSlug = nextLink.dataset.release!;
   nextLink.focus();
-  selectRelease(nextLink.dataset.release!);
+  if (nextSlug !== state.selected || nextSlug !== state.focused) {
+    selectRelease(nextSlug, true, true);
+  }
 });
 
 for (const card of releaseCards) {
@@ -263,7 +410,12 @@ for (const card of releaseCards) {
       return;
     }
     event.preventDefault();
-    selectRelease(relationLink.dataset.releaseTarget!);
+    const targetSlug = relationLink.dataset.releaseTarget!;
+    const restoreCardFocus = releasesPanel.contains(document.activeElement);
+    selectRelease(targetSlug);
+    if (restoreCardFocus) {
+      document.querySelector<HTMLElement>(`#release-${targetSlug} .release-cover-link`)?.focus({ preventScroll: true });
+    }
   });
 
   const backBtn = card.querySelector<HTMLButtonElement>(".panel-back")!;
@@ -272,17 +424,29 @@ for (const card of releaseCards) {
     indexLinkBySlug.get(state.selected)!.focus();
   });
 
-  const toggleBtn = card.querySelector<HTMLButtonElement>(".sheet-toggle")!;
-  toggleBtn.addEventListener("click", () => {
+  const toggleBtn = card.querySelector<HTMLButtonElement>(".sheet-toggle");
+  toggleBtn?.addEventListener("click", () => {
     state.sheetExpanded = !state.sheetExpanded;
     syncSheetControls();
     sceneApi?.relayout();
   });
 }
 
+document.querySelector<HTMLAnchorElement>(".skip-link")?.addEventListener("click", (event) => {
+  if (!root.classList.contains("orrery-on")) {
+    return;
+  }
+  event.preventDefault();
+  releasesPanel.focus();
+});
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && root.classList.contains("orrery-on") && state.focused) {
+    const returnFocus = document.activeElement === document.body || releasesPanel.contains(document.activeElement);
     unfocusRelease();
+    if (returnFocus) {
+      indexLinkBySlug.get(state.selected)!.focus();
+    }
   }
 });
 
@@ -299,6 +463,12 @@ window.addEventListener("hashchange", () => {
 });
 
 window.addEventListener("resize", syncTextMode, { passive: true });
+mobileQuery.addEventListener("change", () => {
+  if (root.classList.contains("orrery-on")) {
+    syncMobileLegendTop();
+    syncSheetControls();
+  }
+});
 void document.fonts.ready.then(syncTextMode);
 
 const textObserver = new ResizeObserver(syncTextMode);

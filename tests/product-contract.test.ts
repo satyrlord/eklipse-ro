@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { archiveReleaseLedger, bandcampProjectUrl, currentReleaseLedger } from "./helpers/release-ledger.ts";
+import {
+  archiveReleaseLedger,
+  bandcampCatalogUrl,
+  bandcampProjectUrl,
+  currentReleaseLedger,
+} from "./helpers/release-ledger.ts";
 import { orreryReleases } from "../src/release-catalog.ts";
 import { attribute, document, elements, hasClass, html, textContent } from "./helpers/site-fixture.ts";
 
@@ -59,7 +64,7 @@ test("the archive ledger keeps exact URLs, titles, labels, and no players", () =
     const time = elements(release, "time")[0]!;
     const action = elements(release, "a").find((node) => hasClass(node, "primary-action"))!;
 
-    assert.equal(normalizedText(action), "Open on Bandcamp");
+    assert.equal(normalizedText(action), "Open album on Bandcamp");
     assert.equal(elements(release, "p").filter((node) => hasClass(node, "release-description")).length, 0);
 
     return {
@@ -71,6 +76,10 @@ test("the archive ledger keeps exact URLs, titles, labels, and no players", () =
 
   assert.deepEqual(actual, archiveReleaseLedger);
   assert.equal(releases.flatMap((release) => elements(release, "iframe")).length, 0);
+  assert.equal(
+    releases.flatMap((release) => elements(release, "button")).filter((btn) => hasClass(btn, "sheet-toggle")).length,
+    0,
+  );
   assert.equal(elements(document, "img").length, orreryReleases.length);
 });
 
@@ -121,7 +130,7 @@ test("catalog index groups all eleven releases with fragment links and Bandcamp 
   assert.equal(normalizedText(projectLink), "eklipse on Bandcamp");
   assert.equal(attribute(projectLink, "href"), bandcampProjectUrl);
   assert.equal(normalizedText(catalogLink), "Full catalog on Bandcamp");
-  assert.equal(attribute(catalogLink, "href"), bandcampProjectUrl);
+  assert.equal(attribute(catalogLink, "href"), bandcampCatalogUrl);
 });
 
 test("only the three verified original-remaster pairs carry relation links", () => {
@@ -146,8 +155,9 @@ test("base document has a static vector black hole, single h1, no inline styles,
   assert.equal(elements(document, "svg").filter((svg) => hasClass(svg, "space-backdrop")).length, 1);
   assert.doesNotMatch(html, /\sstyle=/i, "HTML markup must not contain inline style attributes");
   assert.match(html, /Since 2001/);
-  assert.match(html, /Iasi to Brasov/);
-  assert.match(html, /A deluxe remaster of the 2008 album <em>Moon<\/em>, combining remastered originals with new tracks\./);
+  assert.match(html, /Iasi, now Brasov/);
+  assert.match(html, /The 2008 tracks remastered, plus new ones\./);
+  assert.doesNotMatch(html, /breaktrance|definitive edition|eclectic mix/i, "descriptions stay factual, not templated genre lists");
   assert.doesNotMatch(html, /All concepts/i);
   assert.doesNotMatch(html, /Bandcamp player slot/i);
   assert.doesNotMatch(html, /importmap/i);

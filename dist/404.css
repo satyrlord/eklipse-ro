@@ -10,13 +10,13 @@
 }
 
 body {
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
   margin: 0;
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 50% 42%, rgb(255 103 72 / 10%), transparent 35%),
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--ember) 10%, transparent), transparent 35%),
     var(--void);
 }
 
@@ -26,40 +26,50 @@ main {
   overflow-wrap: anywhere;
 }
 
-.status {
-  margin: 0 0 1rem;
-  color: var(--ember);
-  font-weight: 600;
-  letter-spacing: 0.08em;
+.brand {
+  margin: 0 0 2.5rem;
+  font-family: "Syne", "Trebuchet MS", sans-serif;
+  font-size: clamp(1.35rem, 1.8vw, 1.95rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--bone-bright);
 }
 
 h1 {
   margin: 0;
-  max-width: 9ch;
+  max-width: 11ch;
   font-family: "Syne", "Trebuchet MS", sans-serif;
-  font-size: 5rem;
-  font-weight: 700;
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-weight: 800;
   line-height: 0.92;
-  letter-spacing: 0;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
-main > p:not(.status) {
+main > p:not(.brand) {
   margin: 1.5rem 0 2rem;
   color: var(--bone);
-  font-size: 1.15rem;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 a {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: 44px;
-  padding: 0.8rem 1.1rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.1rem;
   background: var(--ember);
   color: var(--void);
-  font-weight: 600;
+  font-family: "Syne", "Trebuchet MS", sans-serif;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
 }
 
 a:hover {
@@ -68,12 +78,12 @@ a:hover {
 
 a:focus-visible {
   outline: 3px solid var(--bone-bright);
-  outline-offset: 5px;
-  box-shadow: 0 0 0 7px var(--void);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px var(--void);
 }
 
-@media (max-width: 480px) {
-  h1 {
-    font-size: 3.25rem;
+@media (prefers-reduced-motion: reduce) {
+  a {
+    transition: none;
   }
 }

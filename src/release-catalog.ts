@@ -1,4 +1,5 @@
 export const bandcampProjectUrl = "https://eklipse-music.bandcamp.com/";
+export const bandcampCatalogUrl = "https://eklipse-music.bandcamp.com/music";
 
 export interface CurrentReleaseLedgerEntry {
   href: string;
@@ -130,9 +131,9 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "5 March 2026",
     heading: "Introspection I <small>(remastered edition)</small>",
     coverAlt: "Introspection I (remastered edition) cover",
-    description: "<p>An eclectic mix of slower, melancholic sounds set against harsher, faster jungle energy.</p>",
+    description: "<p>Slow, melancholic pieces set against harsh, fast jungle.</p>",
     pairOf: "introspection-i-original",
-    startAngle: -144,
+    startAngle: -146,
     accent: "#ff6748",
   },
   Moonstone: {
@@ -145,10 +146,9 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "17 September 2024",
     heading: "Moonstone",
     coverAlt: "Moonstone album cover",
-    description:
-      "<p>A deluxe remaster of the 2008 album <em>Moon</em>, combining remastered originals with new tracks.</p>",
+    description: "<p>The 2008 tracks remastered, plus new ones.</p>",
     pairOf: "moon-original",
-    startAngle: -32,
+    startAngle: -24,
     accent: "#e6b85e",
   },
   Sunfire: {
@@ -161,9 +161,9 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "4 August 2023",
     heading: "Sunfire",
     coverAlt: "Sunfire album cover",
-    description: "<p>A deluxe remaster of the 2006 album <em>Sun</em>, combining remastered originals with new tracks.</p>",
+    description: "<p>The 2006 tracks remastered, plus new ones.</p>",
     pairOf: "sun-original",
-    startAngle: 108,
+    startAngle: 114,
     accent: "#ffb33f",
   },
   "Nostalgia (remastered edition)": {
@@ -177,8 +177,7 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "21 April 2022",
     heading: "Nostalgia <small>(remastered edition)</small>",
     coverAlt: "Nostalgia (remastered edition) cover",
-    description:
-      "<p>Started around 1999, this definitive edition reinterprets authentic sounds from the 1990s and early-2000s dance scene.</p>",
+    description: "<p>Begun around 1999. Sounds of the 1990s and early-2000s dance scene, reworked.</p>",
     startAngle: -84,
     accent: "#f39bb1",
   },
@@ -192,9 +191,8 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "9 October 2021",
     heading: "Empty Spaces Here",
     coverAlt: "Empty Spaces Here album cover",
-    description:
-      "<p>Twenty tracks move through ambient, breakbeat, breaktrance, neoclassical, and retrowave territory.</p>",
-    startAngle: 174,
+    description: "<p>Twenty tracks.</p>",
+    startAngle: 162,
     accent: "#d36e4f",
   },
   Idolatry: {
@@ -207,9 +205,8 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "29 April 2020",
     heading: "Idolatry",
     coverAlt: "Idolatry album cover",
-    description:
-      "<p>Twelve tracks combine ambient, breakbeat, breaktrance, neoclassical, and retrowave elements.</p>",
-    startAngle: 68,
+    description: "<p>Twelve tracks.</p>",
+    startAngle: 60,
     accent: "#ffb43f",
   },
   Illusions: {
@@ -222,9 +219,8 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "8 March 2011",
     heading: "Illusions",
     coverAlt: "Illusions album cover",
-    description:
-      "<p>A twelve-track electronic release shaped by drum and bass, ambient, breakbeat, neoclassical, and retrowave.</p>",
-    startAngle: -158,
+    description: "<p>Twelve tracks, with drum and bass in the mix.</p>",
+    startAngle: -154,
     accent: "#6ed7e7",
   },
   "Introspection II": {
@@ -237,9 +233,8 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     dateLabel: "8 March 2010",
     heading: "Introspection II",
     coverAlt: "Introspection II album cover",
-    description:
-      "<p>Fourteen tracks span ambient, breakbeat, breaktrance, neoclassical, and retrowave.</p>",
-    startAngle: 140,
+    description: "<p>Fourteen tracks.</p>",
+    startAngle: -12,
     accent: "#72d6c2",
   },
 };
@@ -256,7 +251,7 @@ const archiveReleaseMarkup: Record<string, ArchiveReleaseMarkup> = {
     coverHeight: 1106,
     heading: "Introspection I <small>(original version)</small>",
     pairOf: "introspection-i-remastered",
-    startAngle: -114,
+    startAngle: -112,
     accent: "#75d7c7",
   },
   "Moon (original version)": {
@@ -270,7 +265,7 @@ const archiveReleaseMarkup: Record<string, ArchiveReleaseMarkup> = {
     coverHeight: 1200,
     heading: "Moon <small>(original version)</small>",
     pairOf: "moonstone",
-    startAngle: -58,
+    startAngle: -52,
     accent: "#c5d4ea",
   },
   "Sun (original version)": {
@@ -284,7 +279,7 @@ const archiveReleaseMarkup: Record<string, ArchiveReleaseMarkup> = {
     coverHeight: 1200,
     heading: "Sun <small>(original version)</small>",
     pairOf: "sunfire",
-    startAngle: 84,
+    startAngle: 88,
     accent: "#ff9c58",
   },
 };

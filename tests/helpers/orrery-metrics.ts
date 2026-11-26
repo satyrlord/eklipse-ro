@@ -1,6 +1,7 @@
 import type { OrreryRelease } from "../../src/release-catalog.ts";
 import {
   CAMERA_FOV_DEG,
+  SELECTED_PLATE_SCALE,
   type RectBounds,
   computeOverviewDistance,
   plateWorldSize,
@@ -67,8 +68,8 @@ export function computeOverviewCoverMetrics(
     const depth = dx * fwdX + dy * fwdY + dz * fwdZ;
     const xCam = dx * rightX + dz * rightZ;
     const yCam = dx * upX + dy * upY + dz * upZ;
-    const baseSize = plateWorldSize(radius, mobile);
-    const scale = release.slug === selectedSlug ? 1.14 : 1;
+    const baseSize = plateWorldSize(release.kind === "archive", mobile);
+    const scale = release.slug === selectedSlug ? SELECTED_PLATE_SCALE : 1;
     const widthWorld = baseSize * scale;
     const aspect = release.coverHeight / release.coverWidth;
     const widthPx = projectScreenWidthPx(widthWorld, depth, viewportHeight, fovDeg);

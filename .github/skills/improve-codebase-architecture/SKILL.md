@@ -52,7 +52,8 @@ Verify these ownership signals in the current files.
 - `src/main.ts` owns progressive enhancement and interaction state.
 - `src/runtime.ts` owns pure runtime calculations.
 - `src/styles.css` owns layout, tokens, focus, and motion.
-- `src/release-sequence.css` owns current-release geometry.
+- `src/release-catalog.css` owns per-release accent classes.
+- `src/orrery/` owns WebGL layout math, shaders, and scene rendering.
 - `public/` owns static assets, the error page, and server rules.
 - `tests/` owns executable policy checks.
 - `package.json`, workflows, and `.cpanel.yml` own commands and deployment.

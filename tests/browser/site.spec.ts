@@ -56,6 +56,33 @@ test("keyboard navigation reaches every Bandcamp album page with visible focus a
 
   await page.keyboard.press("Tab");
   await expect(page.locator(".skip-link")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#releases")).toBeFocused();
+  const skipTargetFocus = await page.locator("#releases").evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      outlineStyle: style.outlineStyle,
+      outlineWidth: Number.parseFloat(style.outlineWidth),
+      boxShadow: style.boxShadow,
+    };
+  });
+  expect(skipTargetFocus.outlineStyle).toBe("solid");
+  expect(skipTargetFocus.outlineWidth).toBeGreaterThanOrEqual(3);
+  expect(skipTargetFocus.boxShadow).not.toBe("none");
+
+  const indexClearance = await page.evaluate(() => {
+    const nav = document.querySelector("#catalog-index")!.getBoundingClientRect();
+    const first = document.querySelector(".index-link")!.getBoundingClientRect();
+    const catalog = document.querySelector(".catalog-link")!.getBoundingClientRect();
+    return {
+      firstLeft: first.left - nav.left,
+      catalogLeft: catalog.left - nav.left,
+      catalogBottom: nav.bottom - catalog.bottom,
+    };
+  });
+  expect(indexClearance.firstLeft).toBeGreaterThanOrEqual(7);
+  expect(indexClearance.catalogLeft).toBeGreaterThanOrEqual(7);
+  expect(indexClearance.catalogBottom).toBeGreaterThanOrEqual(7);
 
   const firstIndexLink = page.locator(".index-link").first();
   await firstIndexLink.focus();
@@ -146,6 +173,9 @@ test("enlarged text up to 200 percent switches cleanly to the flowing base docum
       expect(overflow.clipped, `${width}px at ${percent}% text`).toEqual([]);
       expect(overflow.scrollOverflow, `${width}px at ${percent}% scrollWidth`).toBe(false);
       await expect(page.locator(".release-card:not([hidden])")).toHaveCount(11);
+      const playerBox = await page.locator("#release-introspection-i-remastered .bandcamp-player").boundingBox();
+      expect(playerBox!.width, `${width}px at ${percent}% player maxWidth`).toBeLessThanOrEqual(701);
+      expect(playerBox!.height, `${width}px at ${percent}% player height`).toBeLessThanOrEqual(122);
     }
   }
 
@@ -190,6 +220,8 @@ test.describe("JavaScript disabled", () => {
       await page.goto("/", { waitUntil: "domcontentloaded" });
 
       await expect(page.locator(".release-card")).toHaveCount(11);
+      await expect(page.locator(".bandcamp-player")).toHaveCount(8);
+      await expect(page.locator(".bandcamp-player").first()).toBeVisible();
       await expect(page.locator("#release-introspection-i-remastered")).toBeInViewport();
       await expect(page.locator("#release-introspection-i-remastered .release-title")).toContainText("Introspection I");
 
@@ -206,9 +238,22 @@ test.describe("JavaScript disabled", () => {
 });
 
 test("a failed script preserves readable catalog content and recovers on reload", async ({ page }) => {
-  await page.route("**/assets/*.js", (route) => route.abort());
+  let sceneRequests = 0;
+  await page.route("**/assets/scene-*.js", (route) => {
+    sceneRequests += 1;
+    return route.abort();
+  });
   await page.route("https://bandcamp.com/**", (route) => route.abort());
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.waitForTimeout(250);
+
+  await expect(page.locator("html")).not.toHaveClass(/\borrery-on\b/);
+  await expect(page.locator(".release-card:not([hidden])")).toHaveCount(11);
+  expect(sceneRequests).toBe(1);
+  await page.unroute("**/assets/scene-*.js");
+
+  await page.route("**/assets/*.js", (route) => route.abort());
   await page.goto("/", { waitUntil: "networkidle" });
 
   await expect(page.locator("html")).not.toHaveClass(/\borrery-on\b/);
@@ -255,8 +300,23 @@ test("daisyUI action theme and static 404 page keep eklipse contract", async ({ 
   const returnLink = page.getByRole("link", { name: "Return to eklipse" });
   await expect(returnLink).toBeFocused();
   await expect(returnLink).toHaveAttribute("href", "/");
+  const returnFocusStyle = await returnLink.evaluate((node) => {
+    const computed = getComputedStyle(node);
+    return {
+      outlineStyle: computed.outlineStyle,
+      outlineWidth: computed.outlineWidth,
+      outlineOffset: computed.outlineOffset,
+      boxShadow: computed.boxShadow,
+    };
+  });
+  expect(returnFocusStyle).toEqual({
+    outlineStyle: "solid",
+    outlineWidth: "3px",
+    outlineOffset: "4px",
+    boxShadow: "rgb(8, 7, 6) 0px 0px 0px 6px",
+  });
 
-  for (const width of [320, 480, 820, 1440]) {
+  for (const width of [280, 320, 480, 820, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     for (const percent of [100, 125, 150, 200]) {
       await page.evaluate((size) => {

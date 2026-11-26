@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { bandcampProjectUrl, currentReleaseLedger, releaseLedger } from "./helpers/release-ledger.ts";
+import {
+  bandcampCatalogUrl,
+  bandcampProjectUrl,
+  currentReleaseLedger,
+  releaseLedger,
+} from "./helpers/release-ledger.ts";
 import { attribute, cpanel, document, elements, htaccess, notFoundDocument, notFoundHtml } from "./helpers/site-fixture.ts";
 
-const allowedBandcampUrls = new Set([bandcampProjectUrl, ...releaseLedger.map((release) => release.href)]);
+const allowedBandcampUrls = new Set([bandcampProjectUrl, bandcampCatalogUrl, ...releaseLedger.map((release) => release.href)]);
 
 function headerValue(name: string) {
   const prefix = `Header always set ${name} `;

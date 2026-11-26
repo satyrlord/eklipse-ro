@@ -2,15 +2,14 @@ import type { OrreryRelease } from "../release-catalog.ts";
 
 export const YEAR_TOP = 2027;
 export const YEAR_BREAK_HIGH = 2020;
-export const YEAR_BREAK_LOW = 2012;
+export const YEAR_BREAK_LOW = 2011;
 export const YEAR_BOTTOM = 2006;
 
-const INNER_RADIUS = 4.6;
-const YEAR_STEP = 0.72;
-const BREAK_GAP = 1.35;
-export const AXIS_ANGLE_DEG = 18;
+const INNER_RADIUS = 5.4;
+const YEAR_STEP = 0.68;
+const BREAK_GAP = 1.3;
 
-const ORBIT_OMEGA_SCALE = 0.5;
+const ORBIT_OMEGA_SCALE = 0.15;
 export const CAMERA_FOV_DEG = 38;
 export const DESKTOP_BREAKPOINT = 760;
 export const DRAG_CLICK_THRESHOLD_PX = 6;
@@ -41,8 +40,15 @@ export function radiusOfYear(year: number): number {
   return breakHighRadius + BREAK_GAP + (YEAR_BREAK_LOW - year) * YEAR_STEP;
 }
 
-export function plateWorldSize(radius: number, mobile: boolean): number {
-  return (4.22 + 0.12 * radius) * (mobile ? 1.12 : 1.0);
+export const SELECTED_PLATE_SCALE = 1.3;
+export const HOVERED_PLATE_SCALE = 1.12;
+
+// Keep plate size constant per group so size never encodes age.
+export function plateWorldSize(archive: boolean, mobile: boolean): number {
+  if (mobile) {
+    return archive ? 4.05 : 4.4;
+  }
+  return archive ? 2.6 : 3.1;
 }
 
 export function orbitAngularSpeed(radius: number): number {
@@ -110,7 +116,7 @@ export function computeFocusDistance(
   const freeHeight = Math.max(1, free.bottom - free.top);
   const share = mobile ? 0.6 : 0.5;
   const tanHalf = Math.tan((CAMERA_FOV_DEG * Math.PI) / 360);
-  return (plateHeightWorld * 1.14 * viewportHeight) / (2 * share * freeHeight * tanHalf);
+  return (plateHeightWorld * SELECTED_PLATE_SCALE * viewportHeight) / (2 * share * freeHeight * tanHalf);
 }
 
 export function easeInOutCubic(k: number): number {

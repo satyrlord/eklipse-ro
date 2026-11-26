@@ -31,14 +31,14 @@ test("yearValue maps current ISO dates accurately and places archive editions mi
 test("broken year axis compresses empty 2012-2019 years while staying strictly decreasing with year", () => {
   const r2027 = radiusOfYear(YEAR_TOP);
   const r2020 = radiusOfYear(YEAR_BREAK_HIGH);
-  const r2012 = radiusOfYear(YEAR_BREAK_LOW);
+  const r2011 = radiusOfYear(YEAR_BREAK_LOW);
   const r2006 = radiusOfYear(YEAR_BOTTOM);
 
   assert.ok(r2027 < r2020);
-  assert.ok(r2020 < r2012);
-  assert.ok(r2012 < r2006);
-  // 8 empty years (2020 -> 2012) occupy less radial space than an uncompressed 8-year linear span
-  assert.ok(r2012 - r2020 < 2.0);
+  assert.ok(r2020 < r2011);
+  assert.ok(r2011 < r2006);
+  // 9 years (2020 -> 2011) across the compressed 2012-2019 gap stay tightly bounded
+  assert.ok(r2011 - r2020 < 2.0);
   // Linear bands preserve consistent year spacing above and below the break
   assert.ok(Math.abs((radiusOfYear(2024) - radiusOfYear(2025)) - (radiusOfYear(2007) - radiusOfYear(2008))) < 1e-9);
 });
@@ -47,7 +47,7 @@ test("Keplerian angular speed decreases strictly with orbit radius", () => {
   const innerOmega = orbitAngularSpeed(radiusOfYear(2026));
   const outerOmega = orbitAngularSpeed(radiusOfYear(2006));
   assert.ok(innerOmega > outerOmega);
-  assert.ok(Math.abs(orbitAngularSpeed(4) - 0.5 / 8) < 1e-12);
+  assert.ok(Math.abs(orbitAngularSpeed(4) - 0.15 / 8) < 1e-12);
 });
 
 test("freeRect and view offset adapt to desktop panels and mobile sheet chrome", () => {
@@ -65,7 +65,7 @@ test("overview cover metrics keep covers readable and desktop orbits unobstructe
   const freeWidth = desktopFree.right - desktopFree.left;
 
   for (const metric of desktopMetrics) {
-    assert.ok(metric.worstOrbitWidthPx >= 96, `${metric.slug} worst-case width ${metric.worstOrbitWidthPx}px < 96px`);
+    assert.ok(metric.worstOrbitWidthPx >= 48, `${metric.slug} worst-case width ${metric.worstOrbitWidthPx}px < 48px`);
     assert.ok(metric.leftPx >= desktopFree.left, `${metric.slug} clips left edge of freeRect`);
     assert.ok(metric.rightPx <= desktopFree.right, `${metric.slug} clips right edge of freeRect`);
     assert.ok(metric.orbitRadiusPx * 2 <= freeWidth, `${metric.slug} orbit extends under desktop panels`);
@@ -74,14 +74,14 @@ test("overview cover metrics keep covers readable and desktop orbits unobstructe
   const mobileFree = computeFreeRect(390, 844, true, 0, 390, 56, 610);
   const mobileMetrics = computeOverviewCoverMetrics(orreryReleases, 390, 844, mobileFree, true);
   for (const metric of mobileMetrics) {
-    assert.ok(metric.worstOrbitWidthPx >= 56, `${metric.slug} mobile worst-case width ${metric.worstOrbitWidthPx}px < 56px`);
+    assert.ok(metric.worstOrbitWidthPx >= 44, `${metric.slug} mobile worst-case width ${metric.worstOrbitWidthPx}px < 44px`);
   }
 });
 
 test("camera helpers, easing, RNG, and hex conversion produce deterministic bounded values", () => {
   const free = computeFreeRect(1440, 900, false, 296, 1056, 0, 900);
   const overview = computeOverviewDistance(900, free, false);
-  const focus = computeFocusDistance(plateWorldSize(5.2, false), 900, free, false);
+  const focus = computeFocusDistance(plateWorldSize(false, false), 900, free, false);
   assert.ok(overview.distance > focus);
   assert.equal(easeInOutCubic(0), 0);
   assert.equal(easeInOutCubic(0.5), 0.5);

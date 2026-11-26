@@ -35,8 +35,8 @@ If a required script or browser is unavailable, report the check as BLOCKED.
 
 ## 2. Check static policy
 
-1. Check every external anchor against the allowed eklipse Bandcamp project
-   and album paths.
+1. Check every external anchor against the allowed eklipse Bandcamp project,
+   catalog, and album paths.
    Completion criterion: Each external anchor is allowed or reported.
 2. Allow internal fragment links.
    Completion criterion: Internal fragment links remain available.
@@ -58,8 +58,8 @@ If a required script or browser is unavailable, report the check as BLOCKED.
 
 1. Open the production build at the exact local origin.
    Completion criterion: The browser uses the selected build and origin.
-2. Test at a narrow mobile width, the 480px and 820px layout boundaries, and a
-   desktop width.
+2. Test at the 320px, 390px, 760px, 1100px, and 1440px widths, plus 480px on
+   `404.html`.
    Completion criterion: Each required viewport has a recorded result.
 3. Use the skip link with the keyboard.
    Completion criterion: The skip link moves focus to its target.

@@ -15,12 +15,14 @@ function playerSource(playerId: string): string {
 }
 
 function renderIndexItem(release: OrreryRelease): string {
-  const edition = release.edition ? ` <small>${release.edition}</small>` : "";
+  // Archive rows sit under the "Original versions" heading, so their edition suffix would only repeat it
+  const edition = release.edition && release.kind !== "archive" ? ` <small>(${release.edition})</small>` : "";
+  const fullDate = release.dateLabel !== String(release.year) ? `<span class="sr-only">, ${release.dateLabel}</span>` : "";
   return `              <li>
-                <a class="index-link index-link--${release.slug}" href="#release-${release.slug}" data-release="${release.slug}" aria-label="${release.title}, ${release.dateLabel}">
+                <a class="index-link index-link--${release.slug}" href="#release-${release.slug}" data-release="${release.slug}">
                   <span class="index-swatch" aria-hidden="true"></span>
                   <span class="index-year">${release.year}</span>
-                  <span class="index-name">${release.mainTitle}${edition}</span>
+                  <span class="index-name"><span class="index-title">${release.mainTitle}</span>${edition}${fullDate}</span>
                 </a>
               </li>`;
 }
@@ -31,7 +33,7 @@ function renderCatalogIndex(): string {
 
   return `${INDEX_BEGIN}
           <div class="catalog-group catalog-group--current">
-            <h2 id="index-current">Current editions</h2>
+            <h2 id="index-current">Releases</h2>
             <ol aria-labelledby="index-current">
 ${currentItems}
             </ol>
@@ -78,17 +80,17 @@ function renderCurrentRelease(release: OrreryRelease, index: number): string {
               <img src="/assets/covers/${release.cover}" alt="${release.coverAlt}" width="${release.coverWidth}" height="${release.coverHeight}" decoding="async"${lazyAttribute} />
             </a>
             <div class="release-heading-group">
-              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="${release.datetime}">${release.dateLabel}</time></span></p>
               <h3 class="release-title" id="title-${release.slug}">${release.heading}</h3>
+              <p class="release-meta"><time datetime="${release.datetime}">${release.dateLabel}</time></p>
             </div>
-            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-${release.slug}" hidden>Details</button>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-${release.slug}" hidden>Listen</button>
           </div>
           <div class="release-details" id="details-${release.slug}">${description}${relation}
-              <iframe class="bandcamp-player" title="${release.title} by eklipse — Bandcamp album player" src="${playerSource(release.playerId!)}" seamless loading="lazy"></iframe>
+              <iframe class="bandcamp-player" title="${release.title} by eklipse — Bandcamp album player" src="${playerSource(release.playerId!)}" loading="lazy"></iframe>
           </div>
           <div class="release-actions">
             <a class="primary-action btn btn-primary" href="${release.href}">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
-            <button class="panel-back" type="button" hidden>Back to system</button>
+            <button class="panel-back" type="button" hidden>All releases</button>
           </div>
         </article>`;
 }
@@ -102,16 +104,15 @@ function renderArchiveRelease(release: OrreryRelease): string {
               <img src="/assets/covers/${release.cover}" alt="${release.coverAlt}" width="${release.coverWidth}" height="${release.coverHeight}" decoding="async" loading="lazy" />
             </a>
             <div class="release-heading-group">
-              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Original version · <time datetime="${release.datetime}">${release.dateLabel}</time></span></p>
               <h3 class="release-title" id="title-${release.slug}">${release.heading}</h3>
+              <p class="release-meta"><time datetime="${release.datetime}">${release.dateLabel}</time></p>
             </div>
-            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-${release.slug}" hidden>Details</button>
           </div>
           <div class="release-details" id="details-${release.slug}">${relation}
           </div>
           <div class="release-actions">
-            <a class="primary-action btn btn-primary" href="${release.href}">Open on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
-            <button class="panel-back" type="button" hidden>Back to system</button>
+            <a class="primary-action btn btn-primary" href="${release.href}">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>All releases</button>
           </div>
         </article>`;
 }
