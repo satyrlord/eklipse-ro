@@ -8,13 +8,15 @@ web
 
 ## Stack
 
-The site uses Vite, TypeScript, Tailwind CSS, `@tailwindcss/vite`, and daisyUI.
-It is a static single-page site. It has no server runtime, forms, comments, or
-user-submitted content. The static output deploys to cPanel and keeps the site
-read-only. The exact dependency versions are in [package.json](package.json).
+The site uses Vite, TypeScript, Tailwind CSS, `@tailwindcss/vite`, daisyUI,
+and `three`. `three` loads in a separate runtime chunk only when WebGL and
+default text sizing are available. The site is static and single-page. It has no
+server runtime, forms, comments, or user-submitted content. The static output
+deploys to cPanel and keeps the site read-only. Exact dependency versions are
+in [package.json](package.json).
 
-The local quality gate uses Vitest, V8 coverage, Playwright, jsdom, Istanbul, NYC,
-tsx, markdownlint-cli2, and Fallow. Production output contains no test or
+The local quality gate uses Vitest, V8 coverage, Playwright, jsdom, Istanbul,
+NYC, tsx, markdownlint-cli2, and Fallow. Production output contains no test or
 coverage runtime.
 
 ## Users
@@ -26,8 +28,8 @@ project catalog.
 
 Present eklipse as a Romanian underground electronic music project. Direct
 visitors to the official Bandcamp project and album pages. The first viewport
-presents the latest release, `Introspection I (remastered edition)`. The page
-then shows the full catalog.
+presents the latest release, `Introspection I (remastered edition)`. The site
+also makes the full catalog readable and reachable.
 
 ## Position
 
@@ -39,30 +41,37 @@ cello, and moments of rave intensity. The catalog began in Iași in 2001.
 The site is a single-page promotional experience at eklipse.ro. Visitors learn
 about the project, browse every release, and go to Bandcamp to listen or
 purchase. Current and remastered editions lead. The three original versions
-remain in a labeled archive.
+remain in a labeled archive group.
 
 ## Capabilities and Constraints
 
 - One responsive single-page experience with a space theme.
-- One self-hosted vector black-hole field stays sharp at all viewport sizes.
-- The first viewport shows the latest cover as a separate linked artifact. It
-  does not use album artwork as a page background.
-- At the default text size, album titles stay on one row at every viewport size.
-- Fit default-size titles to their available width with batched measurements.
-- When the root text size exceeds 16px, use a flowing layout and wrapped titles.
+- One WebGL black-hole Orrery renders when WebGL and default text sizing are
+  available.
+- One self-hosted static vector black-hole field renders in the base document
+  when WebGL is unavailable, script loading fails, or text expands.
+- The first viewport presents the latest release with its cover as a direct
+  album link. Album artwork is never used as a page background.
+- Release titles wrap with balanced line breaks (`text-wrap: balance`) in the
+  Orrery panel and the base document. Edition labels sit on a secondary italic
+  line below the main title.
+- When root text size exceeds 16px or visitors increase text spacing, the site
+  uses the flowing base layout and turns off the fixed Orrery view.
 - Preserve readable content and reachable links through 200% text enlargement.
-- Use the flowing layout when visitors increase text spacing.
-- Keep titles and catalog links readable when the site script cannot load.
-- At 430px and below, give the latest-release details and action the full width.
-- Keep the latest cover below the header in short viewports. Let the first
-  section grow when its content needs more height.
+- Keep titles, descriptions, covers, and catalog links readable when the site
+  script cannot load. Keep all eight Bandcamp players visible when scripting is
+  disabled in the browser.
+- In the Orrery view, one active release panel displays one release at a time
+  and loads at most one Bandcamp player at a time.
+- At 760px and below in the Orrery view, the release panel becomes a
+  collapsible bottom sheet above a horizontal catalog index.
+- All links open in the same browser tab.
 - English is the sole interface and metadata language.
-- A short project description and a short description in every current release
-  section.
-- Every current release uses the same responsive copy panel, player width, and
-  recovery-link alignment. Cover position and local color can vary.
-- Every Bandcamp player has a visible direct-album recovery link.
-- The main Bandcamp link and every archive link visibly name Bandcamp.
+- A short project description and a short description for every current release.
+- Every Bandcamp player has a visible direct-album Bandcamp action link in the
+  same panel or card.
+- The main Bandcamp link, catalog link, and release actions visibly name
+  Bandcamp.
 - No user comments, forms, authentication, analytics, or user input.
 - No server-side application code.
 - Outbound links go only to official eklipse Bandcamp pages.
@@ -95,8 +104,8 @@ remain in a labeled archive.
 - Keep the site read-only with a small attack surface.
 - Use factual copy from the official catalog.
 - Make the catalog clear on mobile and desktop.
-- Use a small derived cover for the threshold artifact.
-  Preserve the full catalog cover.
+- Use 768px derived cover textures in `public/assets/covers/orbit/` for WebGL
+  plates. Preserve the full 1200px covers for the base document and panel.
 
 ## Accessibility and Inclusion
 

@@ -1,43 +1,28 @@
-export interface GravityBounds {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
+export function isTextExpanded(rootFontSize: number, spacings: readonly number[]): boolean {
+  return rootFontSize > 16 || spacings.some((value) => Number.isFinite(value) && value > 0);
 }
 
-export interface GravityPoint {
-  x: number;
-  y: number;
+export function releaseSlugFromHash(hash: string, validSlugs: ReadonlySet<string>): string | undefined {
+  const trimmed = hash.startsWith("#") ? hash.slice(1) : hash;
+  const slug = trimmed.startsWith("release-") ? trimmed.slice("release-".length) : trimmed;
+  return slug && validSlugs.has(slug) ? slug : undefined;
 }
 
-export interface VisibleSection {
-  intersectionRatio: number;
-  isIntersecting: boolean;
-  target: Element;
-}
-
-export function calculatePageProgress(scrollY: number, scrollHeight: number, viewportHeight: number): number {
-  const scrollRange = scrollHeight - viewportHeight;
-  if (scrollRange <= 0) {
+export function nextIndexPosition(currentIndex: number, key: string, count: number): number | undefined {
+  if (count <= 0 || currentIndex < 0 || currentIndex >= count) {
+    return undefined;
+  }
+  if (key === "ArrowDown" || key === "ArrowRight") {
+    return Math.min(count - 1, currentIndex + 1);
+  }
+  if (key === "ArrowUp" || key === "ArrowLeft") {
+    return Math.max(0, currentIndex - 1);
+  }
+  if (key === "Home") {
     return 0;
   }
-
-  return Math.min(1, Math.max(0, scrollY / scrollRange));
-}
-
-export function calculateGravityPoint(clientX: number, clientY: number, bounds: GravityBounds): GravityPoint {
-  if (bounds.width <= 0 || bounds.height <= 0) {
-    return { x: 56, y: 24 };
+  if (key === "End") {
+    return count - 1;
   }
-
-  return {
-    x: ((clientX - bounds.left) / bounds.width) * 100,
-    y: ((clientY - bounds.top) / bounds.height) * 100,
-  };
-}
-
-export function mostVisibleSectionId(entries: readonly VisibleSection[]): string | undefined {
-  return entries
-    .filter((entry) => entry.isIntersecting)
-    .toSorted((left, right) => right.intersectionRatio - left.intersectionRatio)[0]?.target.id;
+  return undefined;
 }

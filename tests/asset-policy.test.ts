@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { test } from "vitest";
+import { orreryReleases } from "../src/release-catalog.ts";
 import { attribute, document, elements, notFoundDocument } from "./helpers/site-fixture.ts";
 
 const fontStylesheetPath = "/assets/fonts.css";
@@ -44,9 +45,19 @@ test("the shared font stylesheet owns every used font file", async () => {
   await Promise.all(fontFaces.map(({ source }) => access(new URL(`../public${source}`, import.meta.url))));
 });
 
-test("self-hosted font licenses ship with the font files", async () => {
+test("self-hosted font and runtime licenses ship with the site assets", async () => {
   await Promise.all([
     access(new URL("../public/assets/licenses/syne-OFL-1.1.txt", import.meta.url)),
     access(new URL("../public/assets/licenses/ibm-plex-sans-OFL-1.1.txt", import.meta.url)),
+    access(new URL("../public/assets/licenses/three-MIT.txt", import.meta.url)),
   ]);
+});
+
+test("every release ships both a full 1200px cover and a derived orbit texture", async () => {
+  await Promise.all(
+    orreryReleases.flatMap((release) => [
+      access(new URL(`../public/assets/covers/${release.cover}`, import.meta.url)),
+      access(new URL(`../public/assets/covers/orbit/${release.cover}`, import.meta.url)),
+    ]),
+  );
 });

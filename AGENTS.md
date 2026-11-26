@@ -27,15 +27,18 @@ coverage instrumentation.
 index.html                 HTML entry point and catalog template
 src/release-catalog.ts     catalog facts and release markup
 src/render-catalog.ts      build-time renderer that expands the catalog template
-src/main.ts                browser runtime
-src/runtime.ts             typed runtime calculations
-src/styles.css             Tailwind, daisyUI, tokens, layout, and motion
-src/release-sequence.css   current-release section styles
+src/main.ts                browser runtime and progressive Orrery loader
+src/runtime.ts             typed runtime helpers
+src/styles.css             Tailwind, daisyUI, tokens, base layout, and Orrery shell
+src/release-catalog.css    per-release accent classes
+src/orrery/layout.ts       pure Orrery scale, projection, and camera math
+src/orrery/shaders.ts      GLSL shaders for disk, photon glow, and plates
+src/orrery/scene.ts        lazy-loaded three.js WebGL scene controller
 vite.config.ts             Tailwind and conditional Istanbul setup
 vitest.config.ts           Vitest and V8 coverage setup
-playwright.config.ts       production-browser test setup
+playwright.config.ts       Playwright WebGL and no-WebGL browser test config
 scripts/                   TypeScript tool scripts
-public/                    assets, error page, and server configuration
+public/                    assets, orbit textures, error page, and server configuration
 tests/                     policy, unit, and browser tests
 tmp/                       ignored build and coverage artifacts
 PRODUCT.md                 product contract
@@ -51,14 +54,14 @@ documentation, and runtime tests with Vitest. The static page tests use one
 shared jsdom fixture.
 
 Author catalog facts and release markup in `src/release-catalog.ts`.
-`src/render-catalog.ts` expands the `<!-- release-sequence:* -->` and
-`<!-- archive-track:* -->` regions of `index.html` at build time through a Vite
-`transformIndexHtml` hook. Change release facts and markup in
-`src/release-catalog.ts`. The test ledger helper re-exports these records.
-Update affected contracts and fixed test assertions with each catalog change.
-Add official cover assets when necessary.
-When the latest release changes, update its threshold content and metadata in
-the source `index.html` template. Keep the renderer-owned catalog regions intact.
+`src/render-catalog.ts` expands the `<!-- catalog-index:* -->`,
+`<!-- release-sequence:* -->`, and `<!-- archive-track:* -->` regions of
+`index.html` at build time through a Vite `transformIndexHtml` hook. Change
+release facts and markup in `src/release-catalog.ts`. The test ledger helper
+re-exports these records. Update affected contracts and fixed test assertions
+with each catalog change. Add 1200px covers under `public/assets/covers/` and
+derived 768px orbit textures under `public/assets/covers/orbit/` when
+necessary. Keep the renderer-owned catalog regions intact.
 
 `npm run test:coverage` records V8 coverage for TypeScript source. The browser
 gate records Istanbul coverage for the real production bundle. No coverage

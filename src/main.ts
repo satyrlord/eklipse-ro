@@ -1,187 +1,306 @@
 import "./styles.css";
-import "./release-sequence.css";
-import { calculateGravityPoint, calculatePageProgress, mostVisibleSectionId } from "./runtime";
+import "./release-catalog.css";
+import { orreryReleases } from "./release-catalog.ts";
+import { isTextExpanded, nextIndexPosition, releaseSlugFromHash } from "./runtime.ts";
+import { computeFreeRect, DESKTOP_BREAKPOINT, type RectBounds } from "./orrery/layout.ts";
+import type { OrrerySceneApi } from "./orrery/scene.ts";
 
 const root = document.documentElement;
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const threshold = document.querySelector<HTMLElement>(".threshold");
-const siteHeader = document.querySelector<HTMLElement>(".site-header");
-const wordmark = document.querySelector(".wordmark");
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const mobileQuery = window.matchMedia(`(max-width: ${DESKTOP_BREAKPOINT}px)`);
+const validSlugs = new Set(orreryReleases.map((release) => release.slug));
+const defaultSlug = orreryReleases[0]!.slug;
 
-root.classList.add("js-ready");
+const canvas = document.querySelector<HTMLCanvasElement>("#scene")!;
+const labelLayer = document.querySelector<HTMLElement>("#labels")!;
+const headerEl = document.querySelector<HTMLElement>(".site-header")!;
+const columnEl = document.querySelector<HTMLElement>(".orrery-column")!;
+const indexNav = document.querySelector<HTMLElement>("#catalog-index")!;
+const releasesPanel = document.querySelector<HTMLElement>("#releases")!;
+const wordmarkEl = document.querySelector<HTMLElement>(".wordmark")!;
+const summaryEl = document.querySelector<HTMLElement>(".project-summary")!;
+const hintEl = document.querySelector<HTMLElement>("#orrery-hint")!;
 
-let progressFrame = 0;
+const indexLinks = [...document.querySelectorAll<HTMLAnchorElement>(".index-link")];
+const releaseCards = [...document.querySelectorAll<HTMLElement>(".release-card")];
+const indexLinkBySlug = new Map(indexLinks.map((link) => [link.dataset.release!, link]));
 
-function updatePageProgress() {
-  progressFrame = 0;
-  const progress = calculatePageProgress(window.scrollY, document.documentElement.scrollHeight, window.innerHeight);
-  root.style.setProperty("--page-progress", progress.toFixed(4));
-  if (threshold && siteHeader) {
-    const thresholdEnd = threshold.offsetTop + threshold.offsetHeight;
-    siteHeader.classList.toggle("site-header--past-threshold", window.scrollY >= thresholdEnd);
+if (window.matchMedia("(hover: none)").matches) {
+  hintEl.textContent = "Drag to orbit. Tap a cover.";
+}
+
+function supportsWebGL(): boolean {
+  try {
+    const probe = document.createElement("canvas");
+    const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+    if (!gl) {
+      return false;
+    }
+    (gl as WebGLRenderingContext).getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
   }
 }
 
-function requestProgressUpdate() {
-  if (!progressFrame) {
-    progressFrame = window.requestAnimationFrame(updatePageProgress);
+function needsFlowingText(): boolean {
+  const rootStyle = getComputedStyle(root);
+  const wordmarkStyle = getComputedStyle(wordmarkEl);
+  const summaryStyle = getComputedStyle(summaryEl);
+  return isTextExpanded(Number.parseFloat(rootStyle.fontSize), [
+    Number.parseFloat(rootStyle.letterSpacing),
+    Number.parseFloat(rootStyle.wordSpacing),
+    Number.parseFloat(wordmarkStyle.letterSpacing),
+    Number.parseFloat(wordmarkStyle.wordSpacing),
+    Number.parseFloat(summaryStyle.letterSpacing),
+    Number.parseFloat(summaryStyle.wordSpacing),
+  ]);
+}
+
+function measureFreeRect(): RectBounds {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  if (mobileQuery.matches) {
+    const headerBottom = headerEl.getBoundingClientRect().bottom;
+    const sheetTop = releasesPanel.getBoundingClientRect().top;
+    return computeFreeRect(W, H, true, 0, W, headerBottom, sheetTop);
+  }
+  const columnRight = columnEl.getBoundingClientRect().right;
+  const panelLeft = releasesPanel.getBoundingClientRect().left;
+  return computeFreeRect(W, H, false, columnRight, panelLeft, 0, H);
+}
+
+let hasWebGL = supportsWebGL();
+const hashInitialSlug = releaseSlugFromHash(window.location.hash, validSlugs);
+
+const state: {
+  selected: string;
+  focused: string | null;
+  sheetExpanded: boolean;
+} = {
+  selected: hashInitialSlug ?? defaultSlug,
+  focused: hashInitialSlug ?? null,
+  sheetExpanded: false,
+};
+
+let sceneApi: OrrerySceneApi | null = null;
+let mountGeneration = 0;
+
+function syncSheetControls(): void {
+  releasesPanel.classList.toggle("is-sheet-expanded", state.sheetExpanded);
+  for (const card of releaseCards) {
+    const toggle = card.querySelector<HTMLButtonElement>(".sheet-toggle")!;
+    toggle.hidden = false;
+    toggle.setAttribute("aria-expanded", String(state.sheetExpanded));
+    toggle.textContent = state.sheetExpanded ? "Hide details" : "Details";
   }
 }
 
-window.addEventListener("scroll", requestProgressUpdate, { passive: true });
-window.addEventListener("resize", requestProgressUpdate, { passive: true });
-window.addEventListener("pageshow", requestProgressUpdate);
-requestProgressUpdate();
-
-let titleFitFrame = 0;
-
-function needsFlowingText() {
-  const style = getComputedStyle(root);
-  const textStyle = getComputedStyle(wordmark ?? root);
-  return Number.parseFloat(style.fontSize) > 16
-    || Number.parseFloat(style.letterSpacing) > 0
-    || Number.parseFloat(style.wordSpacing) > 0
-    || Number.parseFloat(textStyle.letterSpacing) > 0
-    || Number.parseFloat(textStyle.wordSpacing) > 0;
+function syncBaseDocumentView(): void {
+  root.classList.remove("orrery-on");
+  releasesPanel.classList.remove("is-sheet-expanded");
+  for (const card of releaseCards) {
+    card.hidden = false;
+    card.querySelector<HTMLButtonElement>(".panel-back")!.hidden = true;
+    card.querySelector<HTMLButtonElement>(".sheet-toggle")!.hidden = true;
+  }
+  for (const link of indexLinks) {
+    link.removeAttribute("aria-current");
+  }
 }
 
-function fitSingleLineTitles() {
-  titleFitFrame = 0;
-  const expanded = needsFlowingText();
-  root.classList.toggle("text-expanded", expanded);
-  const titles = [...document.querySelectorAll<HTMLElement>(".threshold-release h2, .release-copy h3, .afterimage-release strong")];
-  for (const title of titles) {
-    title.style.removeProperty("--fit-font-size");
+function syncOrreryPanelView(): void {
+  for (const card of releaseCards) {
+    const slug = card.dataset.release;
+    const active = slug === state.selected;
+    card.hidden = !active;
+    card.querySelector<HTMLButtonElement>(".panel-back")!.hidden = !active || !state.focused;
   }
-  if (expanded) {
-    requestProgressUpdate();
+  for (const link of indexLinks) {
+    if (link.dataset.release === state.selected) {
+      link.setAttribute("aria-current", "true");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+  syncSheetControls();
+}
+
+function updateUrlHash(slug: string | null): void {
+  const targetHash = slug ? `#release-${slug}` : "";
+  if (window.location.hash !== targetHash) {
+    const nextUrl = `${window.location.pathname}${window.location.search}${targetHash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+}
+
+function selectRelease(slug: string, updateHash = true): void {
+  state.selected = slug;
+  state.focused = slug;
+  syncOrreryPanelView();
+
+  if (mobileQuery.matches) {
+    indexLinkBySlug.get(slug)!.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: reducedMotionQuery.matches ? "auto" : "smooth",
+    });
+  }
+
+  if (updateHash) {
+    updateUrlHash(state.focused);
+  }
+
+  sceneApi?.setSelected(slug);
+  sceneApi?.focus(slug);
+}
+
+function unfocusRelease(): void {
+  if (!state.focused) {
     return;
   }
-
-  const fitting = titles.flatMap((title) => {
-    const upper = Number.parseFloat(getComputedStyle(title).fontSize);
-    return title.scrollWidth > title.clientWidth ? [{ title, lower: 8, upper }] : [];
-  });
-
-  // Batch all writes before geometry reads so each pass shares one layout.
-  for (let iteration = 0; iteration < 8; iteration += 1) {
-    for (const fit of fitting) {
-      fit.title.style.setProperty("--fit-font-size", `${(fit.lower + fit.upper) / 2}px`);
-    }
-    for (const fit of fitting) {
-      const candidate = (fit.lower + fit.upper) / 2;
-      if (fit.title.scrollWidth <= fit.title.clientWidth) {
-        fit.lower = candidate;
-      } else {
-        fit.upper = candidate;
-      }
-    }
-  }
-  for (const fit of fitting) {
-    fit.title.style.setProperty("--fit-font-size", `${Math.floor(fit.lower * 10) / 10}px`);
-  }
+  state.focused = null;
+  syncOrreryPanelView();
+  updateUrlHash(null);
+  sceneApi?.unfocus();
 }
 
-function requestTitleFit() {
-  if (!titleFitFrame) {
-    titleFitFrame = window.requestAnimationFrame(fitSingleLineTitles);
-  }
-}
-
-window.addEventListener("resize", requestTitleFit, { passive: true });
-window.addEventListener("pageshow", requestTitleFit);
-void document.fonts.ready.then(requestTitleFit);
-requestTitleFit();
-
-if (wordmark) {
-  new ResizeObserver(() => {
-    const expanded = needsFlowingText();
-    if (expanded !== root.classList.contains("text-expanded")) {
-      requestTitleFit();
-    }
-  }).observe(wordmark);
-}
-
-if (threshold) {
-  let pointerFrame = 0;
-  let pointerX = 56;
-  let pointerY = 24;
-
-  const paintGravity = () => {
-    pointerFrame = 0;
-    threshold.style.setProperty("--gravity-x", `${pointerX.toFixed(2)}%`);
-    threshold.style.setProperty("--gravity-y", `${pointerY.toFixed(2)}%`);
-  };
-
-  const requestGravityPaint = () => {
-    if (!pointerFrame) {
-      pointerFrame = window.requestAnimationFrame(paintGravity);
-    }
-  };
-
-  const resetGravity = () => {
-    pointerX = 56;
-    pointerY = 24;
-    requestGravityPaint();
-  };
-
-  threshold.addEventListener("pointermove", (event) => {
-    if (reducedMotion.matches) {
+async function mountScene(): Promise<void> {
+  const generation = ++mountGeneration;
+  try {
+    const { createOrreryScene } = await import("./orrery/scene.ts");
+    if (generation !== mountGeneration || !root.classList.contains("orrery-on")) {
       return;
     }
-
-    const bounds = threshold.getBoundingClientRect();
-    const point = calculateGravityPoint(event.clientX, event.clientY, bounds);
-    pointerX = point.x;
-    pointerY = point.y;
-    requestGravityPaint();
-  });
-
-  threshold.addEventListener("pointerleave", resetGravity);
-  reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) {
-      if (pointerFrame) {
-        window.cancelAnimationFrame(pointerFrame);
-        pointerFrame = 0;
-      }
-      resetGravity();
-    }
-  });
-}
-
-const sectionLinks = new Map<string, HTMLAnchorElement>();
-
-for (const link of document.querySelectorAll<HTMLAnchorElement>('.site-nav a[href^="#"]')) {
-  const sectionId = link.hash.slice(1);
-  if (sectionId) {
-    sectionLinks.set(sectionId, link);
-  }
-}
-
-if (sectionLinks.size > 0 && "IntersectionObserver" in window) {
-  const sectionEntries = new Map<Element, IntersectionObserverEntry>();
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        sectionEntries.set(entry.target, entry);
-      }
-      const activeSectionId = mostVisibleSectionId([...sectionEntries.values()]);
-
-      for (const [sectionId, link] of sectionLinks) {
-        if (sectionId === activeSectionId) {
-          link.setAttribute("aria-current", "true");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      }
-    },
-    { rootMargin: "-30% 0px -55%", threshold: [0, 0.2, 0.5] },
-  );
-
-  for (const sectionId of sectionLinks.keys()) {
-    const section = document.getElementById(sectionId);
-    if (section) {
-      sectionObserver.observe(section);
+    sceneApi = createOrreryScene({
+      canvas,
+      labelLayer,
+      panelElement: releasesPanel,
+      releases: orreryReleases,
+      initialSelected: state.selected,
+      initialFocus: state.focused,
+      getFreeRect: measureFreeRect,
+      isMobile: () => mobileQuery.matches,
+      reducedMotionQuery,
+      onSelect: (slug) => selectRelease(slug),
+      onContextLost: () => {
+        hasWebGL = false;
+        disableOrrery();
+      },
+    });
+  } catch {
+    if (generation === mountGeneration) {
+      disableOrrery();
     }
   }
 }
+
+function disableOrrery(): void {
+  mountGeneration += 1;
+  sceneApi?.dispose();
+  sceneApi = null;
+  syncBaseDocumentView();
+}
+
+function enableOrrery(): void {
+  root.classList.add("orrery-on");
+  syncOrreryPanelView();
+  void mountScene();
+}
+
+function syncTextMode(): void {
+  const expanded = needsFlowingText();
+  root.classList.toggle("text-expanded", expanded);
+  if (expanded) {
+    disableOrrery();
+    return;
+  }
+  if (hasWebGL && !root.classList.contains("orrery-on")) {
+    enableOrrery();
+  }
+}
+
+// Synchronous initialization prevents inactive lazy Bandcamp players from loading in Orrery mode
+const initiallyExpanded = needsFlowingText();
+root.classList.toggle("text-expanded", initiallyExpanded);
+if (hasWebGL && !initiallyExpanded) {
+  enableOrrery();
+} else {
+  syncBaseDocumentView();
+}
+root.classList.add("js-ready");
+
+for (const link of indexLinks) {
+  link.addEventListener("click", (event) => {
+    if (!root.classList.contains("orrery-on")) {
+      return;
+    }
+    event.preventDefault();
+    selectRelease(link.dataset.release!);
+  });
+}
+
+indexNav.addEventListener("keydown", (event) => {
+  if (!root.classList.contains("orrery-on")) {
+    return;
+  }
+  const activeLink = document.activeElement instanceof HTMLAnchorElement ? document.activeElement : null;
+  const currentIndex = activeLink ? indexLinks.indexOf(activeLink) : -1;
+  const nextIndex = nextIndexPosition(currentIndex, event.key, indexLinks.length);
+  if (nextIndex === undefined) {
+    return;
+  }
+  event.preventDefault();
+  const nextLink = indexLinks[nextIndex]!;
+  nextLink.focus();
+  selectRelease(nextLink.dataset.release!);
+});
+
+for (const card of releaseCards) {
+  const relationLink = card.querySelector<HTMLAnchorElement>(".release-relation");
+  relationLink?.addEventListener("click", (event) => {
+    if (!root.classList.contains("orrery-on")) {
+      return;
+    }
+    event.preventDefault();
+    selectRelease(relationLink.dataset.releaseTarget!);
+  });
+
+  const backBtn = card.querySelector<HTMLButtonElement>(".panel-back")!;
+  backBtn.addEventListener("click", () => {
+    unfocusRelease();
+    indexLinkBySlug.get(state.selected)!.focus();
+  });
+
+  const toggleBtn = card.querySelector<HTMLButtonElement>(".sheet-toggle")!;
+  toggleBtn.addEventListener("click", () => {
+    state.sheetExpanded = !state.sheetExpanded;
+    syncSheetControls();
+    sceneApi?.relayout();
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && root.classList.contains("orrery-on") && state.focused) {
+    unfocusRelease();
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  if (!root.classList.contains("orrery-on")) {
+    return;
+  }
+  const slug = releaseSlugFromHash(window.location.hash, validSlugs);
+  if (slug) {
+    selectRelease(slug, false);
+  } else if (window.location.hash === "" || window.location.hash === "#releases") {
+    unfocusRelease();
+  }
+});
+
+window.addEventListener("resize", syncTextMode, { passive: true });
+void document.fonts.ready.then(syncTextMode);
+
+const textObserver = new ResizeObserver(syncTextMode);
+textObserver.observe(wordmarkEl);
+textObserver.observe(summaryEl);

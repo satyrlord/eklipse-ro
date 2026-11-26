@@ -2,317 +2,409 @@
 <html lang="en" data-theme="eklipse">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="eklipse is a Romanian underground electronic music project blending ambient layers, syncopated beats, piano, cello, and raving madness." />
     <meta name="theme-color" content="#080706" />
     <title>eklipse — Underground electronic music</title>
     <link rel="stylesheet" href="/assets/fonts.css" />
-    <script type="module" crossorigin src="/assets/index-CV6E3NAg.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-nT4cSi6y.css">
+    <script type="module" crossorigin src="/assets/index-DIXXcUmg.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Vtviuykc.css">
   </head>
   <body>
-    <a class="skip-link" href="#releases">Skip to music</a>
-    <div class="page-progress" aria-hidden="true"><span></span></div>
+    <a class="skip-link" href="#releases">Skip to releases</a>
+
     <svg class="icon-defs" aria-hidden="true">
       <symbol id="arrow-out" viewBox="0 0 20 20">
         <path d="M5 15 15 5M7 5h8v8" />
+      </symbol>
+      <symbol id="arrow-right" viewBox="0 0 20 20">
+        <path d="M3 10h14M12 5l5 5-5 5" />
       </symbol>
     </svg>
 
     <svg class="space-backdrop" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <radialGradient id="space-field" cx="56%" cy="30%" r="78%">
-          <stop offset="0" stop-color="#15110e" />
-          <stop offset="0.34" stop-color="#08090d" />
-          <stop offset="0.72" stop-color="#030407" />
-          <stop offset="1" stop-color="#010102" />
-        </radialGradient>
-        <radialGradient id="gravity-well">
-          <stop offset="0" stop-color="#000" />
-          <stop offset="0.42" stop-color="#000" />
-          <stop offset="0.62" stop-color="#080706" />
-          <stop offset="0.82" stop-color="#28150e" stop-opacity="0.42" />
-          <stop offset="1" stop-color="#080706" stop-opacity="0" />
+        <radialGradient id="space-field" cx="56%" cy="38%" r="72%">
+          <stop offset="0" stop-color="#17110d" />
+          <stop offset="0.34" stop-color="#0a0a0f" />
+          <stop offset="0.72" stop-color="#050507" />
+          <stop offset="1" stop-color="#030304" />
         </radialGradient>
         <linearGradient id="accretion-flow" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#68d7e6" stop-opacity="0" />
-          <stop offset="0.16" stop-color="#68d7e6" stop-opacity="0.42" />
-          <stop offset="0.38" stop-color="#ead9b8" stop-opacity="0.8" />
-          <stop offset="0.58" stop-color="#ff713e" stop-opacity="0.96" />
-          <stop offset="0.78" stop-color="#e6b85e" stop-opacity="0.48" />
-          <stop offset="1" stop-color="#ff713e" stop-opacity="0" />
-        </linearGradient>
-        <linearGradient id="photon-flow" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#68d7e6" stop-opacity="0.18" />
-          <stop offset="0.44" stop-color="#ead9b8" stop-opacity="0.86" />
-          <stop offset="0.72" stop-color="#ff713e" />
-          <stop offset="1" stop-color="#e6b85e" stop-opacity="0.24" />
+          <stop offset="0" stop-color="#ff6748" stop-opacity="0" />
+          <stop offset="0.22" stop-color="#ff6748" stop-opacity="0.38" />
+          <stop offset="0.52" stop-color="#f8ead0" stop-opacity="0.74" />
+          <stop offset="0.78" stop-color="#e6b85e" stop-opacity="0.44" />
+          <stop offset="1" stop-color="#e6b85e" stop-opacity="0" />
         </linearGradient>
       </defs>
       <rect width="1600" height="1000" fill="url(#space-field)" />
-      <g class="black-hole" transform="translate(900 300) rotate(-9)">
-        <g class="black-hole__mass">
-          <ellipse class="black-hole__halo" rx="510" ry="205" fill="url(#gravity-well)" opacity="0.78" />
-          <ellipse class="black-hole__orbit black-hole__orbit--outer" rx="560" ry="192" />
-          <ellipse class="black-hole__orbit black-hole__orbit--inner" rx="400" ry="132" />
-          <path class="black-hole__disk black-hole__disk--rear" d="M-470 0 A470 112 0 0 1 470 0" />
-          <path class="black-hole__lens black-hole__lens--upper" d="M-156 -16 C-128 -182 128 -182 156 -16" />
-          <path class="black-hole__lens black-hole__lens--lower" d="M-156 16 C-128 182 128 182 156 16" />
-          <circle class="black-hole__core" r="132" />
-          <circle class="black-hole__photon-ring" r="143" />
-          <path class="black-hole__disk black-hole__disk--front" d="M470 0 A470 112 0 0 1 -470 0" />
-          <path class="black-hole__hot-edge" d="M-410 18 A420 92 0 0 0 332 57" />
-        </g>
-      </g>
-      <g class="space-backdrop__rays">
-        <path d="M900 300 1490 70" />
-        <path d="M900 300 1590 520" />
-        <path d="M900 300 180 940" />
-        <path d="M900 300 230 10" />
+      <g class="black-hole" transform="translate(960 440) rotate(-8)">
+        <ellipse class="black-hole__orbit" rx="460" ry="160" />
+        <ellipse class="black-hole__orbit" rx="310" ry="108" />
+        <path class="black-hole__disk" d="M-360 0 A360 88 0 0 1 360 0" />
+        <circle class="black-hole__core" r="96" />
+        <circle class="black-hole__photon-ring" r="104" />
+        <path class="black-hole__disk" d="M360 0 A360 88 0 0 1 -360 0" />
       </g>
     </svg>
 
-    <svg class="space-noise" aria-hidden="true">
-      <defs>
-        <filter id="space-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="grain-source" />
-          <feColorMatrix in="grain-source" type="saturate" values="0" />
-        </filter>
-      </defs>
-      <rect width="100%" height="100%" filter="url(#space-grain)" />
-    </svg>
+    <canvas class="orrery-canvas" id="scene" aria-hidden="true"></canvas>
+    <div class="orrery-labels" id="labels" aria-hidden="true"></div>
+    <div class="orrery-leftfade" aria-hidden="true"></div>
 
-    <header class="site-header">
-      <a class="wordmark" href="#top" aria-label="eklipse, back to top">eklipse</a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#project">Project</a>
-        <a href="#releases">Releases</a>
-        <a class="bandcamp-link" href="https://eklipse-music.bandcamp.com/" aria-label="Open eklipse on Bandcamp">Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
-      </nav>
-    </header>
+    <div class="site-shell">
+      <div class="orrery-column">
+        <header class="site-header">
+          <h1 class="wordmark">eklipse</h1>
+          <p class="project-summary">Underground electronic music from Romania. Ambient layers and syncopated beats meet piano, cello, and raving madness.</p>
+          <p class="project-origin">Since 2001 · Iasi to Brasov</p>
+          <a class="text-link project-link" href="https://eklipse-music.bandcamp.com/">eklipse on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+        </header>
 
-    <main id="main">
-      <section class="threshold" id="top" aria-labelledby="threshold-title">
-        <svg class="gravity-map" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
-          <g class="gravity-map__rings">
-            <ellipse cx="905" cy="260" rx="215" ry="165" />
-            <ellipse cx="905" cy="260" rx="330" ry="245" />
-            <ellipse cx="905" cy="260" rx="520" ry="390" />
-            <ellipse cx="905" cy="260" rx="745" ry="560" />
-          </g>
-          <g class="gravity-map__paths">
-            <path d="M-80 830 C260 655 480 660 770 790 S1310 945 1710 715" />
-            <path d="M-60 900 C330 700 565 730 840 850 S1340 975 1660 790" />
-            <path d="M86 0 C175 245 294 426 570 602 S1120 785 1600 770" />
-            <path d="M1505 0 C1430 250 1325 445 1130 590 S610 790 0 748" />
-          </g>
-        </svg>
-
-        <div class="threshold-lockup">
-          <h1 class="threshold-wordmark" id="threshold-title">eklipse</h1>
-          <div class="threshold-release">
-            <a class="threshold-artifact" href="https://eklipse-music.bandcamp.com/album/introspection-i-remastered-edition" aria-label="Introspection I (remastered edition) on Bandcamp">
-              <img src="/assets/covers/introspection-i-remastered-208.jpg" alt="Introspection I (remastered edition) cover" width="208" height="208" decoding="async" />
-            </a>
-            <div class="threshold-release__title">
-              <h2>Introspection I</h2>
-              <p>Remastered edition · 2026</p>
-            </div>
-            <p class="threshold-summary">Underground electronic music from Romania. Ambient layers and syncopated beats meet piano, cello, and raving madness.</p>
-            <div class="threshold-actions">
-              <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/introspection-i-remastered-edition">Listen to latest <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
-              <a class="text-action" href="#releases">Browse releases</a>
-            </div>
+        <nav class="catalog-index" id="catalog-index" aria-label="Catalog">
+          <!-- catalog-index:begin -->
+          <div class="catalog-group catalog-group--current">
+            <h2 id="index-current">Current editions</h2>
+            <ol aria-labelledby="index-current">
+              <li>
+                <a class="index-link index-link--introspection-i-remastered" href="#release-introspection-i-remastered" data-release="introspection-i-remastered" aria-label="Introspection I (remastered edition), 5 March 2026">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2026</span>
+                  <span class="index-name">Introspection I <small>remastered edition</small></span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--moonstone" href="#release-moonstone" data-release="moonstone" aria-label="Moonstone, 17 September 2024">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2024</span>
+                  <span class="index-name">Moonstone</span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--sunfire" href="#release-sunfire" data-release="sunfire" aria-label="Sunfire, 4 August 2023">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2023</span>
+                  <span class="index-name">Sunfire</span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--nostalgia-remastered" href="#release-nostalgia-remastered" data-release="nostalgia-remastered" aria-label="Nostalgia (remastered edition), 21 April 2022">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2022</span>
+                  <span class="index-name">Nostalgia <small>remastered edition</small></span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--empty-spaces-here" href="#release-empty-spaces-here" data-release="empty-spaces-here" aria-label="Empty Spaces Here, 9 October 2021">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2021</span>
+                  <span class="index-name">Empty Spaces Here</span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--idolatry" href="#release-idolatry" data-release="idolatry" aria-label="Idolatry, 29 April 2020">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2020</span>
+                  <span class="index-name">Idolatry</span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--illusions" href="#release-illusions" data-release="illusions" aria-label="Illusions, 8 March 2011">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2011</span>
+                  <span class="index-name">Illusions</span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--introspection-ii" href="#release-introspection-ii" data-release="introspection-ii" aria-label="Introspection II, 8 March 2010">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2010</span>
+                  <span class="index-name">Introspection II</span>
+                </a>
+              </li>
+            </ol>
           </div>
-        </div>
-      </section>
+          <div class="catalog-group catalog-group--archive">
+            <h2 id="index-archive">Original versions</h2>
+            <ol aria-labelledby="index-archive">
+              <li>
+                <a class="index-link index-link--introspection-i-original" href="#release-introspection-i-original" data-release="introspection-i-original" aria-label="Introspection I (original version), 2009">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2009</span>
+                  <span class="index-name">Introspection I <small>original version</small></span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--moon-original" href="#release-moon-original" data-release="moon-original" aria-label="Moon (original version), 2008">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2008</span>
+                  <span class="index-name">Moon <small>original version</small></span>
+                </a>
+              </li>
+              <li>
+                <a class="index-link index-link--sun-original" href="#release-sun-original" data-release="sun-original" aria-label="Sun (original version), 2006">
+                  <span class="index-swatch" aria-hidden="true"></span>
+                  <span class="index-year">2006</span>
+                  <span class="index-name">Sun <small>original version</small></span>
+                </a>
+              </li>
+            </ol>
+          </div>
+          <!-- catalog-index:end -->
+          <a class="text-link catalog-link" href="https://eklipse-music.bandcamp.com/">Full catalog on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+        </nav>
+      </div>
 
-      <section class="project-section" id="project" aria-labelledby="project-title">
-        <div class="project-mark" aria-hidden="true">
-          <span></span><span></span>
-        </div>
-        <div class="project-heading">
-          <h2 id="project-title">Since 2001.<br /><span>Iasi to Brasov.</span></h2>
-        </div>
-        <div class="project-copy">
-          <p>Current and remastered editions lead the catalog.</p>
-          <p>Three original versions stay together in the archive.</p>
-        </div>
-      </section>
-
-      <section class="releases-section" id="releases" tabindex="-1" aria-labelledby="releases-title">
-        <header class="sequence-header">
-          <h2 id="releases-title">Releases</h2>
-        </header>
-
-        <div class="release-sequence">
-          <svg class="release-spine" viewBox="0 0 1000 8000" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M170 0 C860 520 875 1040 260 1450 S90 2490 720 2920 S930 4010 250 4420 S70 5550 760 5930 S880 7160 360 8000" />
-          </svg>
-          <!-- release-sequence:begin -->
-          <article class="release-spread release-spread--introspection">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/introspection-i-remastered-edition" aria-label="Introspection I (remastered edition) on Bandcamp">
-                <img src="/assets/covers/introspection-i-remastered.jpg" alt="Introspection I (remastered edition) cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              </a>
+      <main class="catalog-releases" id="releases" tabindex="-1">
+        <h2 class="sr-only">Catalog releases</h2>
+        <!-- release-sequence:begin -->
+        <article class="release-card release-card--current release-card--introspection-i-remastered" id="release-introspection-i-remastered" data-release="introspection-i-remastered" data-kind="current" aria-labelledby="title-introspection-i-remastered">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/introspection-i-remastered-edition" aria-label="Introspection I (remastered edition) on Bandcamp">
+              <img src="/assets/covers/introspection-i-remastered.jpg" alt="Introspection I (remastered edition) cover" width="1200" height="1200" decoding="async" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2026-03-05">5 March 2026</time></span></p>
+              <h3 class="release-title" id="title-introspection-i-remastered">Introspection I <small>(remastered edition)</small></h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2026-03-05">5 March 2026</time>
-              <h3>Introspection I <small>(remastered edition)</small></h3>
-              <p>An eclectic mix of slower, melancholic sounds set against harsher, faster jungle energy.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-introspection-i-remastered" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-introspection-i-remastered">
+              <p class="release-description">An eclectic mix of slower, melancholic sounds set against harsher, faster jungle energy.</p>
+              <a class="release-relation" href="#release-introspection-i-original" data-release-target="introspection-i-original"><span class="relation-tether" aria-hidden="true"></span><span>Remaster of Introspection I (original version), 2009</span><svg class="outbound-icon relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
               <iframe class="bandcamp-player" title="Introspection I (remastered edition) by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=1220626604/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/introspection-i-remastered-edition">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/introspection-i-remastered-edition">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-          <article class="release-spread release-spread--moonstone">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/moonstone" aria-label="Moonstone on Bandcamp">
-                <img src="/assets/covers/moonstone.jpg" alt="Moonstone album cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              </a>
+        <article class="release-card release-card--current release-card--moonstone" id="release-moonstone" data-release="moonstone" data-kind="current" aria-labelledby="title-moonstone">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/moonstone" aria-label="Moonstone on Bandcamp">
+              <img src="/assets/covers/moonstone.jpg" alt="Moonstone album cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2024-09-17">17 September 2024</time></span></p>
+              <h3 class="release-title" id="title-moonstone">Moonstone</h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2024-09-17">17 September 2024</time>
-              <h3>Moonstone</h3>
-              <p>A deluxe remaster of the 2008 album <em>Moon</em>, combining remastered originals with new tracks.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-moonstone" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-moonstone">
+              <p class="release-description">A deluxe remaster of the 2008 album <em>Moon</em>, combining remastered originals with new tracks.</p>
+              <a class="release-relation" href="#release-moon-original" data-release-target="moon-original"><span class="relation-tether" aria-hidden="true"></span><span>Remaster of Moon (original version), 2008</span><svg class="outbound-icon relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
               <iframe class="bandcamp-player" title="Moonstone by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=19763814/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/moonstone">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/moonstone">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-          <article class="release-spread release-spread--sunfire">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/sunfire" aria-label="Sunfire on Bandcamp">
-                <img src="/assets/covers/sunfire.jpg" alt="Sunfire album cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              </a>
+        <article class="release-card release-card--current release-card--sunfire" id="release-sunfire" data-release="sunfire" data-kind="current" aria-labelledby="title-sunfire">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/sunfire" aria-label="Sunfire on Bandcamp">
+              <img src="/assets/covers/sunfire.jpg" alt="Sunfire album cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2023-08-04">4 August 2023</time></span></p>
+              <h3 class="release-title" id="title-sunfire">Sunfire</h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2023-08-04">4 August 2023</time>
-              <h3>Sunfire</h3>
-              <p>A deluxe remaster of the 2006 album <em>Sun</em>, combining remastered originals with new tracks.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-sunfire" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-sunfire">
+              <p class="release-description">A deluxe remaster of the 2006 album <em>Sun</em>, combining remastered originals with new tracks.</p>
+              <a class="release-relation" href="#release-sun-original" data-release-target="sun-original"><span class="relation-tether" aria-hidden="true"></span><span>Remaster of Sun (original version), 2006</span><svg class="outbound-icon relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
               <iframe class="bandcamp-player" title="Sunfire by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=2406883175/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/sunfire">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/sunfire">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-          <article class="release-spread release-spread--nostalgia">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/nostalgia-remastered-edition" aria-label="Nostalgia (remastered edition) on Bandcamp">
-                <img src="/assets/covers/nostalgia-remastered.jpg" alt="Nostalgia (remastered edition) cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              </a>
+        <article class="release-card release-card--current release-card--nostalgia-remastered" id="release-nostalgia-remastered" data-release="nostalgia-remastered" data-kind="current" aria-labelledby="title-nostalgia-remastered">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/nostalgia-remastered-edition" aria-label="Nostalgia (remastered edition) on Bandcamp">
+              <img src="/assets/covers/nostalgia-remastered.jpg" alt="Nostalgia (remastered edition) cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2022-04-21">21 April 2022</time></span></p>
+              <h3 class="release-title" id="title-nostalgia-remastered">Nostalgia <small>(remastered edition)</small></h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2022-04-21">21 April 2022</time>
-              <h3>Nostalgia <small>(remastered edition)</small></h3>
-              <p>Started around 1999, this definitive edition reinterprets authentic sounds from the 1990s and early-2000s dance scene.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-nostalgia-remastered" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-nostalgia-remastered">
+              <p class="release-description">Started around 1999, this definitive edition reinterprets authentic sounds from the 1990s and early-2000s dance scene.</p>
               <iframe class="bandcamp-player" title="Nostalgia (remastered edition) by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=3728766971/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/nostalgia-remastered-edition">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/nostalgia-remastered-edition">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-          <article class="release-spread release-spread--empty-spaces">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/empty-spaces-here" aria-label="Empty Spaces Here on Bandcamp">
-                <img src="/assets/covers/empty-spaces-here.jpg" alt="Empty Spaces Here album cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              </a>
+        <article class="release-card release-card--current release-card--empty-spaces-here" id="release-empty-spaces-here" data-release="empty-spaces-here" data-kind="current" aria-labelledby="title-empty-spaces-here">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/empty-spaces-here" aria-label="Empty Spaces Here on Bandcamp">
+              <img src="/assets/covers/empty-spaces-here.jpg" alt="Empty Spaces Here album cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2021-10-09">9 October 2021</time></span></p>
+              <h3 class="release-title" id="title-empty-spaces-here">Empty Spaces Here</h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2021-10-09">9 October 2021</time>
-              <h3>Empty Spaces Here</h3>
-              <p>Twenty tracks move through ambient, breakbeat, breaktrance, neoclassical, and retrowave territory.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-empty-spaces-here" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-empty-spaces-here">
+              <p class="release-description">Twenty tracks move through ambient, breakbeat, breaktrance, neoclassical, and retrowave territory.</p>
               <iframe class="bandcamp-player" title="Empty Spaces Here by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=852466480/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/empty-spaces-here">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/empty-spaces-here">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-          <article class="release-spread release-spread--idolatry">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/idolatry" aria-label="Idolatry on Bandcamp">
-                <img src="/assets/covers/idolatry.jpg" alt="Idolatry album cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              </a>
+        <article class="release-card release-card--current release-card--idolatry" id="release-idolatry" data-release="idolatry" data-kind="current" aria-labelledby="title-idolatry">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/idolatry" aria-label="Idolatry on Bandcamp">
+              <img src="/assets/covers/idolatry.jpg" alt="Idolatry album cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2020-04-29">29 April 2020</time></span></p>
+              <h3 class="release-title" id="title-idolatry">Idolatry</h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2020-04-29">29 April 2020</time>
-              <h3>Idolatry</h3>
-              <p>Twelve tracks combine ambient, breakbeat, breaktrance, neoclassical, and retrowave elements.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-idolatry" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-idolatry">
+              <p class="release-description">Twelve tracks combine ambient, breakbeat, breaktrance, neoclassical, and retrowave elements.</p>
               <iframe class="bandcamp-player" title="Idolatry by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=4245822916/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/idolatry">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/idolatry">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-          <article class="release-spread release-spread--illusions">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/illusions" aria-label="Illusions on Bandcamp">
-                <img src="/assets/covers/illusions.jpg" alt="Illusions album cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              </a>
+        <article class="release-card release-card--current release-card--illusions" id="release-illusions" data-release="illusions" data-kind="current" aria-labelledby="title-illusions">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/illusions" aria-label="Illusions on Bandcamp">
+              <img src="/assets/covers/illusions.jpg" alt="Illusions album cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2011-03-08">8 March 2011</time></span></p>
+              <h3 class="release-title" id="title-illusions">Illusions</h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2011-03-08">8 March 2011</time>
-              <h3>Illusions</h3>
-              <p>A twelve-track electronic release shaped by drum and bass, ambient, breakbeat, neoclassical, and retrowave.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-illusions" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-illusions">
+              <p class="release-description">A twelve-track electronic release shaped by drum and bass, ambient, breakbeat, neoclassical, and retrowave.</p>
               <iframe class="bandcamp-player" title="Illusions by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=3139998395/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/illusions">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/illusions">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-          <article class="release-spread release-spread--introspection-ii">
-            <div class="release-visual">
-              <a href="https://eklipse-music.bandcamp.com/album/introspection-ii" aria-label="Introspection II on Bandcamp">
-                <img src="/assets/covers/introspection-ii.jpg" alt="Introspection II album cover" width="1200" height="1106" decoding="async" loading="lazy" />
-              </a>
+        <article class="release-card release-card--current release-card--introspection-ii" id="release-introspection-ii" data-release="introspection-ii" data-kind="current" aria-labelledby="title-introspection-ii">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/introspection-ii" aria-label="Introspection II on Bandcamp">
+              <img src="/assets/covers/introspection-ii.jpg" alt="Introspection II album cover" width="1200" height="1106" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Current edition · <time datetime="2010-03-08">8 March 2010</time></span></p>
+              <h3 class="release-title" id="title-introspection-ii">Introspection II</h3>
             </div>
-            <div class="release-copy">
-              <time datetime="2010-03-08">8 March 2010</time>
-              <h3>Introspection II</h3>
-              <p>Fourteen tracks span ambient, breakbeat, breaktrance, neoclassical, and retrowave.</p>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-introspection-ii" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-introspection-ii">
+              <p class="release-description">Fourteen tracks span ambient, breakbeat, breaktrance, neoclassical, and retrowave.</p>
               <iframe class="bandcamp-player" title="Introspection II by eklipse — Bandcamp album player" src="https://bandcamp.com/EmbeddedPlayer/album=2555382805/size=large/bgcol=080706/linkcol=ff6748/tracklist=false/artwork=none/transparent=true/" seamless loading="lazy"></iframe>
-              <div class="player-recovery"><span>Player unavailable?</span><a class="release-link" href="https://eklipse-music.bandcamp.com/album/introspection-ii">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a></div>
-            </div>
-          </article>
-          <!-- release-sequence:end -->
-        </div>
-      </section>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/introspection-ii">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
+        <!-- release-sequence:end -->
 
-      <section class="afterimage" aria-labelledby="archive-title">
-        <header class="afterimage-heading">
-          <h2 id="archive-title">Original editions</h2>
-        </header>
-        <div class="afterimage-track">
-          <!-- archive-track:begin -->
-          <article class="afterimage-release">
-            <a href="https://eklipse-music.bandcamp.com/album/introspection-i-original-version" aria-label="Introspection I (original version) on Bandcamp">
+        <!-- archive-track:begin -->
+        <article class="release-card release-card--archive release-card--introspection-i-original" id="release-introspection-i-original" data-release="introspection-i-original" data-kind="archive" aria-labelledby="title-introspection-i-original">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/introspection-i-original-version" aria-label="Introspection I (original version) on Bandcamp">
               <img src="/assets/covers/introspection-i-original.jpg" alt="Introspection I (original version) cover" width="1200" height="1106" decoding="async" loading="lazy" />
-              <span><strong>Introspection I <small>(original version)</small></strong><small class="archive-destination">Open on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></small><small class="archive-subtitle">2009</small></span>
             </a>
-          </article>
-          <article class="afterimage-release">
-            <a href="https://eklipse-music.bandcamp.com/album/moon-original-version" aria-label="Moon (original version) on Bandcamp">
-              <img src="/assets/covers/moon-original.jpg" alt="Moon (original version) cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              <span><strong>Moon <small>(original version)</small></strong><small class="archive-destination">Open on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></small><small class="archive-subtitle">2008</small></span>
-            </a>
-          </article>
-          <article class="afterimage-release">
-            <a href="https://eklipse-music.bandcamp.com/album/sun-original-version" aria-label="Sun (original version) on Bandcamp">
-              <img src="/assets/covers/sun-original.jpg" alt="Sun (original version) cover" width="1200" height="1200" decoding="async" loading="lazy" />
-              <span><strong>Sun <small>(original version)</small></strong><small class="archive-destination">Open on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></small><small class="archive-subtitle">2006</small></span>
-            </a>
-          </article>
-          <!-- archive-track:end -->
-        </div>
-      </section>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Original version · <time datetime="2009">2009</time></span></p>
+              <h3 class="release-title" id="title-introspection-i-original">Introspection I <small>(original version)</small></h3>
+            </div>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-introspection-i-original" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-introspection-i-original">
+              <a class="release-relation" href="#release-introspection-i-remastered" data-release-target="introspection-i-remastered"><span class="relation-tether" aria-hidden="true"></span><span>Remastered as Introspection I (remastered edition), 2026</span><svg class="outbound-icon relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/introspection-i-original-version">Open on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
 
-      <section class="event-horizon" aria-labelledby="final-title">
-        <div class="event-horizon__rings" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="event-horizon__copy">
-          <h2 id="final-title">Listen to the full catalog.</h2>
-          <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/">Visit Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
-        </div>
-      </section>
-    </main>
+        <article class="release-card release-card--archive release-card--moon-original" id="release-moon-original" data-release="moon-original" data-kind="archive" aria-labelledby="title-moon-original">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/moon-original-version" aria-label="Moon (original version) on Bandcamp">
+              <img src="/assets/covers/moon-original.jpg" alt="Moon (original version) cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Original version · <time datetime="2008">2008</time></span></p>
+              <h3 class="release-title" id="title-moon-original">Moon <small>(original version)</small></h3>
+            </div>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-moon-original" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-moon-original">
+              <a class="release-relation" href="#release-moonstone" data-release-target="moonstone"><span class="relation-tether" aria-hidden="true"></span><span>Remastered as Moonstone, 2024</span><svg class="outbound-icon relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/moon-original-version">Open on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
+
+        <article class="release-card release-card--archive release-card--sun-original" id="release-sun-original" data-release="sun-original" data-kind="archive" aria-labelledby="title-sun-original">
+          <div class="release-head">
+            <a class="release-cover-link" href="https://eklipse-music.bandcamp.com/album/sun-original-version" aria-label="Sun (original version) on Bandcamp">
+              <img src="/assets/covers/sun-original.jpg" alt="Sun (original version) cover" width="1200" height="1200" decoding="async" loading="lazy" />
+            </a>
+            <div class="release-heading-group">
+              <p class="release-meta"><span class="release-accent-bar" aria-hidden="true"></span><span>Original version · <time datetime="2006">2006</time></span></p>
+              <h3 class="release-title" id="title-sun-original">Sun <small>(original version)</small></h3>
+            </div>
+            <button class="sheet-toggle" type="button" aria-expanded="false" aria-controls="details-sun-original" hidden>Details</button>
+          </div>
+          <div class="release-details" id="details-sun-original">
+              <a class="release-relation" href="#release-sunfire" data-release-target="sunfire"><span class="relation-tether" aria-hidden="true"></span><span>Remastered as Sunfire, 2023</span><svg class="outbound-icon relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>
+          </div>
+          <div class="release-actions">
+            <a class="primary-action btn btn-primary" href="https://eklipse-music.bandcamp.com/album/sun-original-version">Open on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <button class="panel-back" type="button" hidden>Back to system</button>
+          </div>
+        </article>
+        <!-- archive-track:end -->
+      </main>
+    </div>
+
+    <div class="orrery-legend" id="legend">
+      <span class="lg-item"><i class="lg-scale" aria-hidden="true"></i>Radius = release year (2026–2020 // 2011–2006)</span>
+      <span class="lg-item"><i class="lg-tether" aria-hidden="true"></i>Original and remaster</span>
+      <span class="lg-item"><i class="lg-dash" aria-hidden="true"></i>Original version orbit</span>
+      <span class="lg-hint" id="orrery-hint">Drag to orbit. Scroll to zoom. Select a cover.</span>
+    </div>
 
     <footer class="site-footer">
       <span class="footer-brand"><span class="footer-wordmark">eklipse</span><span class="footer-place">Brasov, Romania</span></span>
-      <a href="https://eklipse-music.bandcamp.com/">Official Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+      <a class="text-link" href="https://eklipse-music.bandcamp.com/">Full catalog on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
     </footer>
   </body>
 </html>

@@ -1,482 +1,260 @@
 ---
-name: "eklipse Gravitational Press"
+name: "eklipse Orrery"
 description:
-  "A vector black-hole rave editorial system for the eklipse catalog."
+  "An interactive WebGL orbital catalog and progressive base document for the eklipse catalog."
 colors:
-  ember: "#ff6748"
-  ember-deep: "#a93225"
-  gold: "#e6b85e"
-  orbital-blue: "#122747"
   void: "#080706"
   soot: "#12100d"
   bone: "#ead9b8"
   bone-bright: "#f8ead0"
-  project-field: "#0d1b1a"
-  project-accent: "#ed7963"
-  catalog-field: "#0a1024"
-  catalog-accent: "#68d7e6"
-  archive-field: "#0b0b14"
-  archive-accent: "#a689e6"
-  horizon-field: "#0d0709"
-  horizon-accent: "#ff713e"
-  rule: "rgb(234 217 184 / 0.4)"
+  ember: "#ff6748"
+  ember-deep: "#a93225"
+  gold: "#e6b85e"
+  rule: "rgb(234 217 184 / 0.24)"
+  panel: "rgb(11 10 8 / 0.96)"
+  muted: "rgb(234 217 184 / 0.74)"
+  faint: "rgb(234 217 184 / 0.6)"
 typography:
   wordmark:
     fontFamily: "Syne, Trebuchet MS, sans-serif"
-    fontSize: "clamp(2rem, 10vw, 10rem)"
+    fontSize: "2.5rem"
     fontWeight: 800
-    lineHeight: 0.62
-    letterSpacing: "-0.04em"
-  display:
-    fontFamily: "Georgia, Times New Roman, serif"
-    fontSize: "clamp(3rem, 6vw, 6rem)"
-    fontWeight: 400
     lineHeight: 0.9
-    letterSpacing: "-0.035em"
-  headline:
-    fontFamily: "Syne, Trebuchet MS, sans-serif"
-    fontSize: "clamp(2.05rem, 3.2vw, 3.4rem)"
-    fontWeight: 800
-    lineHeight: 0.84
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.04em"
   title:
+    fontFamily: "Syne, Trebuchet MS, sans-serif"
+    fontSize: "clamp(1.35rem, 1.8vw, 1.95rem)"
+    fontWeight: 800
+    lineHeight: 0.96
+    letterSpacing: "-0.035em"
+  edition:
     fontFamily: "Georgia, Times New Roman, serif"
-    fontSize: "clamp(2.35rem, 4vw, 4.6rem)"
+    fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 0.92
-    letterSpacing: "-0.03em"
+    lineHeight: 1.25
+    letterSpacing: "0"
   body:
     fontFamily: "IBM Plex Sans, Segoe UI, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.55
     letterSpacing: "normal"
   label:
     fontFamily: "Syne, Trebuchet MS, sans-serif"
-    fontSize: "0.72rem"
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: "0.09em"
-  scale:
-    header-wordmark: "1.2rem"
-    threshold-meta: "0.68rem"
-    threshold-title-min: "1.5rem"
-    threshold-title-max: "4.6rem"
-    threshold-summary-max: "1.12rem"
-    action: "0.8rem"
-    text-action: "0.76rem"
-    label-tight: "0.64rem"
-    project-copy-min: "1.05rem"
-    project-copy-max: "1.28rem"
-    release-subline: "0.92rem"
-    release-copy-max: "1.1rem"
-    archive-label: "0.76rem"
-    archive-title-min: "1rem"
-    archive-title-mid: "2.05vw"
-    archive-title-max: "3.6rem"
-    footer-wordmark: "1.15rem"
-    mobile-wordmark: "1.25rem"
-    mobile-nav: "0.68rem"
-    mobile-threshold-min: "1.5rem"
-    mobile-threshold-max: "3.8rem"
-    mobile-nav-compact: "0.64rem"
+    fontSize: "0.69rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0.12em"
 rounded:
   sharp: "0"
   orbital: "50%"
 spacing:
-  page-gutter: "max(4vw, calc((100vw - 1500px) / 2))"
-  mobile-gutter: "1.25rem"
-  spread-block: "clamp(7rem, 11vw, 11rem)"
-  section-field-opacity: "0.5"
+  gutter: "28px"
+  index-width: "268px"
+  panel-width: "356px"
+  mobile-strip-height: "64px"
 components:
   primary-action:
     backgroundColor: "{colors.ember}"
     textColor: "{colors.void}"
     typography: "{typography.label}"
     rounded: "{rounded.sharp}"
-    padding: "0.95rem 1.2rem"
-    height: "3.5rem"
-  primary-action-hover:
-    backgroundColor: "{colors.bone-bright}"
-    textColor: "{colors.void}"
-  nav-link:
-    textColor: "{colors.bone-bright}"
-    typography: "{typography.label}"
+    minHeight: "3.25rem"
+    padding: "0.75rem 1.1rem"
+  index-link:
+    textColor: "{colors.bone}"
     rounded: "{rounded.sharp}"
-    height: "44px"
-  release-spread:
-    backgroundColor: "rgb(18 16 13 / 0.5)"
-    textColor: "{colors.bone-bright}"
+    minHeight: "44px"
+  release-panel:
+    backgroundColor: "{colors.panel}"
+    borderColor: "{colors.rule}"
+    textColor: "{colors.bone}"
     rounded: "{rounded.sharp}"
-    padding: "{spacing.spread-block} {spacing.page-gutter}"
   bandcamp-player:
     backgroundColor: "{colors.void}"
     rounded: "{rounded.sharp}"
     height: "7.5rem"
     width: "100%"
-    maxWidth: "34rem"
 ---
 
 ## Overview
 
-### Design direction: "Gravitational Press"
+### Design direction: "eklipse Orrery"
 
-Gravitational Press is a black-hole rave system for an editorial sequence. The
-implementation uses one persistent vector black-hole field for the threshold and
-the page backdrop. The sequence contains eight cover-led release spreads, an
-archive afterimage, and a final event horizon. It does not use a framed-cover
-artist template or generic card grids.
+eklipse Orrery arranges the eleven official releases around a central WebGL
+black hole. Release year determines orbit radius along a broken radial axis.
+The left column holds the wordmark, summary, origin line, and catalog index.
+The right panel presents the selected release, its paired relation link, its
+lazy Bandcamp player, and the direct Bandcamp action link.
 
-The system combines a geometric event core, a lensed accretion disk, dark
-cover-derived fields, ember actions, exposed print seams, radial paths, and
-large album plates. Each section uses its local field at 50% opacity so the
-black hole remains visible. Cover art supplies local color and release evidence.
-The backdrop renders at 20 percent brightness. A fine grayscale grain layer
-renders at 20 percent opacity. These layers reduce visual noise. The grain stays
-behind all content.
-
-This document records the implemented system. Typography uses two display voices.
-The page moves from ambient space to rave pressure within the Gravitational Press
-system.
-
-**Key Characteristics:**
-
-- A persistent vector black hole leads the page. A separate linked cover
-  artifact identifies the featured release. Full-scale album art leads each
-  release stage.
-- Radial paths and thin rules connect the sequence. Decorative red points are
-  not part of the system.
-- A serif ambient voice and a geometric pressure voice create the main
-  structural tension.
-- Utility labels are compact, uppercase, and widely tracked.
-- Sharp semantic controls keep the route to Bandcamp clear.
-- One dark field runs through the journey. Each stage uses a hue from its cover
-  art.
+When WebGL is unavailable, script execution fails, or text expands above 16px,
+the site stays in the flowing base document with a self-hosted static vector
+black hole behind the catalog.
 
 ## Colors
 
-The palette uses near-black fields with cover-derived moss, blue, violet, teal,
-and solar accents. Ember remains the global action signal for primary controls
-and progress.
+The palette uses near-black space surfaces with warm bone typography and ember
+outbound emphasis. Per-release accents come from stylesheet classes in
+`src/release-catalog.css` without inline `style` attributes so `style-src 'self'`
+holds.
 
 ### Primary
 
-- **Event Ember** (`#ff6748`): Use for primary actions, the page-progress line,
-  and the global outbound emphasis.
-- **Deep Ember** (`#a93225`): Use for strong warm emphasis when a cover field
-  needs a darker ember note.
+- **Event Ember** (`#ff6748`): Use for the primary Bandcamp action button, active
+  index underline, selected orbit ring, selected plate frame, and tethers.
+- **Deep Ember** (`#a93225`): Use in the outer cooling edge of the accretion
+  disk shader.
 
 ### Secondary
 
-- **Press Gold** (`#e6b85e`): Use with the Moonstone field and other artwork-led
-  warm accents.
-- **Orbital Blue** (`#122747`): Keep as the Moonstone reference token. Do not use
-  it as a general application blue.
+- **Gold** (`#e6b85e`): Use in the inner accretion disk and photon halo.
 
 ### Neutral
 
-- **Void** (`#080706`): Use for the page base, dark event-horizon fields, player
-  backs, and dark focus contrast.
-- **Soot** (`#12100d`): Use as the default release-spread field when a cover
-  does not set a local field.
-- **Bone** (`#ead9b8`): Use for secondary dark-field text, threshold lettering,
-  and radial line work.
-- **Bright Bone** (`#f8ead0`): Use for primary dark-field text, skip-link
-  surfaces, and the ember action hover state.
-- **Registration Rule** (`rgb(234 217 184 / 0.4)`): Use for quiet seams and
-  dividers on dark fields.
-
-Section fields are dark and use 50% opacity by contract. `project-field` and
-`project-accent` take moss and ember notes from Introspection I. `catalog-field`
-and `catalog-accent` take ink blue and cyan from Nostalgia. `archive-field` and
-`archive-accent` take
-graphite and violet from the original-edition covers. `horizon-field` and
-`horizon-accent` take black and solar orange from Sun. Release spreads keep
-their own cover-derived local fields. Do not promote a one-off cover color into
-a global action token.
+- **Void** (`#080706`): Use for the WebGL clear color, page base, mobile index
+  strip, player backing, and dark focus contrast ring.
+- **Soot** (`#12100d`): Use for base card backing and cover frame backing.
+- **Panel** (`rgb(11 10 8 / 0.96)`): Use for the floating release panel and
+  collapsible mobile sheet.
+- **Bone** (`#ead9b8`): Use for body text, star particles, orbit lines, and axis
+  ticks.
+- **Bright Bone** (`#f8ead0`): Use for wordmark, active titles, primary hover
+  surface, and global focus outlines.
+- **Muted / Faint** (`rgb(234 217 184 / 0.74)` and `0.6`): Use for secondary
+  metadata, year labels, and axis captions.
+- **Rule** (`rgb(234 217 184 / 0.24)`): Use for panel borders and index
+  dividers.
 
 ### Color Rules
 
-**The Ember Action Rule.** Ember identifies global action and progress. Do not
-use it as a large page background.
+**The Ember Action Rule.** Ember identifies outbound Bandcamp actions, active
+selection, and original-to-remaster tethers.
 
-**The Cover Leads Rule.** Every major section stays dark and takes its local
-atmosphere from the cover that leads it. The global action and navigation system
-stays stable.
-
-**The Dark Field Rule.** Keep project, catalog, release, archive, event-horizon,
-and footer backgrounds dark. Let album plates, text, and cover-derived accents
-carry the lightness.
+**The Sharp Panel Rule.** Floating panels, index rows, players, and buttons
+keep zero border radius. Only black-hole geometry and orbits are circular.
 
 ## Typography
 
-**Ambient Display Font:** Georgia (with Times New Roman and serif fallbacks)
+- **Pressure Display Font:** `Syne` 700–800 (`Trebuchet MS` fallback) for the
+  wordmark, panel release titles, index group headers, and utility labels.
+- **Ambient Edition Font:** `Georgia` italic (`Times New Roman` fallback) for
+  secondary edition subtitles such as `(remastered edition)` and
+  `(original version)`.
+- **Body Font:** `IBM Plex Sans` 400–600 (`Segoe UI` fallback) for summaries,
+  descriptions, tabular years, and axis numbers.
 
-**Pressure Display Font:** Syne 800 (with Trebuchet MS and sans-serif fallbacks)
-
-**Body Font:** IBM Plex Sans (with Segoe UI and sans-serif fallbacks)
-
-**Label Font:** Syne 600–700 (with Trebuchet MS and sans-serif fallbacks)
-
-`public/assets/fonts.css` owns the self-hosted Syne and IBM Plex Sans font files
-for the main page and the error page. Page-specific styles use the font names
-and weights. They do not define a second font source.
-
-**Character:** Georgia gives the project statement, threshold title, and archive
-afterimage an ambient editorial voice. Syne 800 makes the threshold wordmark,
-release names, section entries, and final action carry rave pressure. IBM Plex
-Sans keeps release facts and descriptions clear. Syne 600–700 makes navigation,
-dates, and actions feel registered and technical.
-
-### Hierarchy
-
-- **Threshold Wordmark** (Syne 800, `clamp(2rem, 10vw, 10rem)`, 0.62): Use
-  once as a separate pressure mark opposite the threshold release block.
-- **Ambient Display** (Georgia 400, `clamp(3rem, 6vw, 6rem)`, 0.9): Use for the
-  project statement, threshold release title, and archive heading.
-- **Pressure Headline** (Syne 800, `clamp(2.05rem, 3.2vw, 3.4rem)`, 0.84): Use
-  for current release titles and final action statements.
-- **Body** (IBM Plex Sans 400, `1rem` minimum, 1.6–1.65): Use for project and
-  release copy. Keep long text blocks at 60ch or less.
-- **Label** (Syne 600–700, `0.64rem–0.8rem`, `0.08em–0.14em`, uppercase): Use
-  for navigation, dates, metadata, and actions. Use tabular numerals for dates.
+`public/assets/fonts.css` owns the self-hosted `Syne` and `IBM Plex Sans` font
+files for the main page and the error page.
 
 ### Typography Rules
 
-**The Ambient / Pressure Rule.** Use Georgia when the sequence needs air and
-memory. Use Syne 800 when the sequence needs impact. Use IBM Plex Sans for
-reading and Syne 600–700 for utility text. Do not let one voice carry every
-role.
+- Panel and base-document release titles wrap naturally using
+  `text-wrap: balance`. They do not shrink onto one forced row.
+- Every functional label size stays at or above `0.69rem` (`11px`).
+- Dates and orbit years use `font-variant-numeric: tabular-nums`.
 
-## Layout
+## Layout and Orrery Components
 
-The desktop system uses a fluid page width capped at 1500px and a 12-column
-release grid. Each release spread is at least one small viewport high. Covers
-and copy alternate across the grid. The vertical center of each complete release
-details block aligns with the vertical center of its cover. All releases use
-one consistent copy and playback module. A continuous SVG spine and large
-circular registration paths connect the spreads.
+### Black Hole and Star Field
 
-The first viewport is a full-bleed threshold over the persistent vector field.
-The latest cover appears as a small linked plate above the release details. It
-does not become a page background.
-The black hole uses an event core, photon ring, lensed arcs, and an asymmetric
-accretion disk. The wordmark stays separate from the release information. Above
-430px, its vertical center aligns with the complete release block.
-The threshold release title, summary, and actions sit at the right edge. The
-project section stays dark and shifts into moss and teal before the catalog
-descends into ink blue.
+A central black sphere (`radius = 1`), an additive accretion-disk shader ring
+with Keplerian swirl and relativistic Doppler beaming, and a camera-aligned
+photon-ring glow billboard render inside a seeded 1800-star sphere.
 
-The archive is an aligned three-cover coda on a graphite field. The original
-covers share one row and one baseline on desktop, then use one equal-width
-column on mobile. Each cover carries a dark local plate with its own caption
-accent. The final event horizon centers one short heading and one primary action
-inside concentric rings.
+### Cover Plates and Orbits
 
-At 1000px, all release spreads become a single vertical column and the release
-title compresses. At 760px, the page gutter becomes 1.25rem, the spine geometry
-moves behind the stack, and archive covers use one equal-width column. The
-header uses a near-solid dark field. At 430px, threshold actions stack and the
-primary action takes the full width. The threshold wordmark and cover share a
-row above full-width release details at this breakpoint.
-Mobile release spacing compresses without hiding players or changing their
-order. Navigation, text-action, and release-link targets remain at least 44px
-high.
+Each of the eleven releases orbits in the `y = 0` plane at Keplerian angular
+speed `0.5 * radius^-1.5` and uses a derived 768px cover texture from
+`public/assets/covers/orbit/`. A billboarded vertex shader pulls each plate
+toward the camera in depth only so orbit rings and tethers pass behind plates
+without changing projected plate size. Current editions use solid `Bone` orbits.
+Archive originals use dashed `Bone` orbits. Plates stay at least 96px wide on a
+`1440x900` desktop viewport and at least 56px wide on a `390x844` mobile
+viewport.
 
-The threshold uses normal flow with reserved cover and header clearance. Its
-height grows when a short viewport cannot contain the release block.
+### Broken Year Axis
 
-When text size exceeds 16px or text spacing increases, the header enters normal
-flow. Its routes can wrap. The threshold, project, releases, and archive use
-one column.
-Titles wrap at 2rem instead of shrinking to fit. The threshold cover enters
-normal flow so its content can increase section height. This accessibility
-layout takes precedence over the default single-line title rule.
-The wordmark and footer links also provide targets at least 44px high.
+Empty years from 2012 through 2019 are compressed by a broken radial scale
+(`radiusOfYear` in `src/orrery/layout.ts`). Two linear year bands (`2026–2020`
+and `2012–2006`) leave a visual gap crossed by two diagonal double-slash break
+ticks (`//`) and a DOM `2019–2012` marker. All eleven orbits fit inside the free
+desktop viewport area between the left index and right panel without hiding
+under UI panels. The legend matches this broken scale directly.
 
-The static page uses this flowing layout until the site script starts. A failed
-script must leave full titles and catalog links readable.
+### Tethers
 
-### Layout Rules
+Three curved ember lines connect the three verified pairs:
+`Introspection I (original version)` to `Introspection I (remastered edition)`,
+`Moon (original version)` to `Moonstone`, and `Sun (original version)` to
+`Sunfire`. Each tether end starts behind its plate.
 
-**The Editorial Sequence Rule.** Preserve the order: threshold, project, eight
-current releases, three original afterimages, final event horizon.
+### Catalog Index
 
-**The Registration Continuity Rule.** Radial paths and fine seams connect
-sections. They do not become isolated decorative badges.
+The catalog index `<nav>` uses real fragment links (`href="#release-<slug>"`)
+grouped under `Current editions` and `Original versions`. On desktop in Orrery
+mode it sits in the fixed left column. At `760px` and below it forms a fixed
+`64px` horizontal scroll strip along the bottom edge, followed by the full
+catalog Bandcamp link.
 
-## Elevation & Depth
+### Release Panel and Collapsible Mobile Sheet
 
-The system is flat at the section level. It uses tonal field changes and overlap
-for most depth. Shadows belong to cover plates, the threshold wordmark, and the
-final orbital field. Do not place generic shadows under text panels or
-navigation.
+In Orrery mode, only the active `<article>` is visible inside the release panel.
+All inactive articles receive the `hidden` attribute so inactive lazy Bandcamp
+players do not load.
 
-### Shadow Vocabulary
+At `760px` and below, the release panel becomes a collapsible bottom sheet
+above the horizontal index strip. By default it shows the cover link, metadata,
+title, `Details` toggle button (minimum `44px` target), and the primary
+Bandcamp action link. Expanding it reveals the description, relation link, and
+Bandcamp player. The Bandcamp primary action remains the strongest control in the
+panel.
 
-- **Cover Plate** (`0 36px 86px rgb(0 0 0 / 0.48)`): Use under current release
-  covers on dark fields.
-- **Archive Plate** (`0 30px 70px rgb(8 7 6 / 0.28)`): Use under
-  original-edition covers on dark local plates.
-- **Threshold Type** (`0 28px 70px rgb(0 0 0 / 0.55)`): Use only behind the
-  oversized threshold wordmark.
-- **Event Horizon** (`0 40px 110px rgb(91 22 12 / 0.42)`): Use inside the final
-  concentric-ring field.
+### Legend
 
-### Depth Rules
+Desktop displays the broken-scale glyph
+(`Radius = release year (2026–2020 // 2011–2006)`), tether key, archive orbit
+key, and interaction hint centered along the bottom edge. Below `1100px`, the
+scale and key items hide and the concise interaction hint remains visible.
 
-**The Flat Field Rule.** Keep sections flat. Give depth to artwork and the event
-horizon, not to generic containers.
+### Base Document Fallback
 
-## Shapes
+When JavaScript is off, WebGL is unavailable, or `.text-expanded` is active,
+all eleven `<article>` blocks stay visible in normal scroll flow above a quiet
+static vector black hole (`.space-backdrop`), with `Introspection I
+(remastered edition)` visible in the first viewport and a visible site footer.
 
-Controls, players, copy panels, and section seams use sharp rectangular geometry
-with no corner radius. Circles and ellipses are reserved for orbital geometry:
-black-hole rings, the project orbital mark, and the final event horizon. Fine
-one-pixel rules create print seams. Outbound icons use square line caps and miter
-joins.
+## Interaction and Motion
 
-### Shape Rules
-
-**The Sharp Control Rule.** Keep all interactive rectangles square. Do not use
-pills, soft cards, or rounded call-to-action buttons.
-
-**The Orbital Circle Rule.** Use circles for gravitational structure, not as
-generic containers for text or icons.
-
-## Components
-
-### Primary Actions
-
-- **Shape:** Sharp rectangle (`0` radius) with a minimum height of 3.5rem.
-- **Primary:** Ember background, void text, Syne utility type, uppercase labels,
-  and wide internal spacing.
-- **Hover:** Change the surface to Bright Bone. Do not add lift or a shadow.
-- **Focus:** Use the shared high-contrast two-layer focus treatment.
-- **Use:** Use for direct Bandcamp actions only.
-
-### Text Actions
-
-- **Shape:** Inline link with a minimum target height of 44px.
-- **Style:** Bright Bone text, Syne utility type, and a long underline offset.
-- **Use:** Use for internal movement such as entering the catalog.
-
-### Navigation
-
-- **Style:** Fixed header with a dark vertical fade on desktop and a solid
-  near-black field on mobile. Use three real routes only.
-- **Typography:** Syne at compact uppercase label sizes with wide tracking.
-- **Current State:** Underline the active internal section with Ember. Keep the
-  Bandcamp route quiet in the threshold, then use Ember after the visitor passes
-  the first viewport.
-- **Mobile:** Preserve all routes and the 44px target height. Tighten the gap
-  and label size without hiding an item.
-
-### Release Spreads
-
-- **Topology:** One 12-column editorial field per current release, with a cover
-  plate and a separate copy region.
-- **Cover:** Keep the full cover readable with `object-fit: contain`. Alternate
-  its side and preserve the same grid boundary next to the copy region.
-- **Copy:** Use one shared sharp panel for every release. Keep its width,
-  padding, background, border, player, and recovery-link alignment consistent.
-  Use a short accent rule, date, release title, one factual description,
-  one Bandcamp player, and one album link.
-- **Hover:** Current covers gain slight saturation and contrast and reduce to
-  98.8% scale.
-- **Focus:** The cover link and album link use the shared focus system.
-
-### Bandcamp Players
-
-- **Style:** Use the official player as a quiet 7.5rem-high strip below the
-  release copy.
-- **Border:** Use a one-pixel tint of the local spread foreground.
-- **Constraint:** Give every player the same width at a given viewport. Center
-  it in the shared release-copy panel. Keep a fixed 2rem minimum clearance from
-  the cover on desktop. Align the recovery route to the player. Place a visible
-  direct-album recovery route below every player. Do not restyle its remote
-  contents.
-
-### Archive Afterimages
-
-- **Topology:** Three link-only covers in one aligned coda. Do not add players.
-- **Destination:** Each cover names `Open on Bandcamp` below its title. The
-  complete card remains one link.
-- **Default:** Keep most cover color visible with a restrained grayscale and
-  contrast filter.
-- **Hover:** Restore full color and move the cover up by 0.5rem.
-
-### Event Horizon
-
-- **Structure:** Center the final heading and a primary action inside four
-  concentric circles crossed by one ember seam.
-- **Purpose:** Close the sequence with one route to the full Bandcamp catalog.
-
-### Interaction and Motion
-
-- A fixed three-pixel line shows page progress.
-- The threshold radial field follows pointer position through
-  requestAnimationFrame and returns to its origin on pointer leave.
-- IntersectionObserver retains section observations and sets the active route.
-  It clears the current route outside Project and Releases.
-- Default-size title fitting batches writes before reads across all headings.
-  Enlarged text bypasses title fitting.
-- The black-hole mass arrives from a smaller, dim state over 1100ms.
-  Radial paths draw in over 1300ms after a 120ms delay.
-- Cover hover transitions use ease-out for color and
-  `cubic-bezier(0.16, 1, 0.3, 1)` for scale or lift.
-- Reduced motion turns off smooth scroll, compresses animation and transition
-  durations to 0.001ms, and removes threshold orbital transforms.
-- Reduced motion removes cover hover transforms. Color and focus feedback remain.
-
-### Focus System
-
-- Use a three-pixel outline in the local focus color, offset by five pixels.
-- Add a seven-pixel contrast ring behind the outline.
-- Keep focus pairs high contrast against each dark local field. Use the local
-  accent for archive links and Bright Bone for global controls.
-- Keep the skip link hidden above the viewport until it receives focus.
-
-### Error Page
-
-The error page uses Void, Bone, Bright Bone, and Ember from the main palette.
-Its text can wrap within words to prevent overflow through 200% enlargement.
-Its return link uses the shared two-layer focus treatment and a 44px minimum
-target height. The threshold uses a 208px derived JPEG for its small cover.
-The catalog retains the full-resolution official cover.
-
-### Interaction Rules
-
-**The Semantic Route Rule.** Every visible control is a real link with a useful
-destination. Do not add decorative buttons or inactive affordances.
-
-**The Motion Restraint Rule.** Motion may show gravity and cover depth. It must
-not interrupt reading. It must stop when reduced motion is enabled.
+- **Overview and Focus Poses:** Camera fitting computes the exact view offset
+  around `freeRect` (the unobstructed viewport center) and frames either all
+  orbits in overview or one centered cover plate in focus.
+- **Flights and Picking:** Selecting a release from the index, a plate click
+  (pointer travel `<= 6px`), a relation link, or a deep hash `#release-<slug>`
+  pauses that plate and smoothly flies the camera to its focus pose. Pressing
+  `Escape` or activating `Back to system` returns to the overview pose.
+- **Keyboard Control:** Arrow keys, `Home`, and `End` move focus and selection
+  through the index links.
+- **Reduced Motion:** When `prefers-reduced-motion: reduce` matches, orbits
+  freeze, damping turns off, camera flights snap immediately, CSS transitions
+  compress to `0.001ms`, the continuous `requestAnimationFrame` loop stops, and
+  the scene renders one frame on demand for each interaction, texture load, or
+  resize. Live changes to the media query stop or restart the loop immediately.
 
 ## Rules
 
-### Do
+### Semantic Route Rule
 
-- **Do** keep the vector black-hole field visible through every 50% section
-  field.
-- **Do** let official cover art control the local release atmosphere.
-- **Do** keep the main Bandcamp action clear in the threshold and event horizon.
-- **Do** preserve semantic headings, navigation, outbound labels, keyboard
-  focus, and 44px targets for navigation and text actions.
-- **Do** use radial geometry as a continuous registration system.
-- **Do** verify computed styles, focus, pointer behavior, and responsive
-  geometry in a production browser before a change alters a documented rule.
+Every visible navigation or catalog control is a real link (`<a>`) with a valid
+fragment or Bandcamp destination. Only interactive UI state controls
+(`Back to system` and mobile sheet `Details`) use `<button>`.
 
-### Do not
+### Focus System
 
-- **Do not** add rounded cards, pills, bento grids, glass surfaces, or generic
-  software-layout patterns.
-- **Do not** frame every cover in the same repeated card treatment.
-- **Do not** use official album art as a page background or replace it with
-  generated imagery or stock photography.
-- **Do not** invent navigation routes, release facts, product claims, or inactive
-  controls.
-- **Do not** let the pressure voice replace body copy or factual metadata. Keep
-  the ambient / pressure alternation intentional.
-- **Do not** add decorative taglines, heading subtitles, or section numbering.
-  Keep all visible text factual and useful.
+All focusable elements use `:focus-visible` with a `3px` solid outline in Bright
+Bone, `4px` offset, and a `6px` Void contrast shadow ring.
+
+### Error Page
+
+The static error page (`public/404.html` and `public/404.css`) uses Void, Bone,
+Bright Bone, and Ember, wraps text at any width through 200% enlargement, and
+provides a `44px` minimum return link to `/`.

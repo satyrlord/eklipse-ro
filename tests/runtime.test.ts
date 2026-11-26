@@ -1,28 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { calculateGravityPoint, calculatePageProgress, mostVisibleSectionId } from "../src/runtime";
+import { isTextExpanded, nextIndexPosition, releaseSlugFromHash } from "../src/runtime.ts";
 
-test("page progress stays within the document range", () => {
-  assert.equal(calculatePageProgress(250, 1_500, 1_000), 0.5);
-  assert.equal(calculatePageProgress(-100, 1_500, 1_000), 0);
-  assert.equal(calculatePageProgress(900, 1_500, 1_000), 1);
-  assert.equal(calculatePageProgress(100, 800, 1_000), 0);
+test("expanded text detection responds to root size and text spacing overrides", () => {
+  assert.equal(isTextExpanded(16, [Number.NaN, 0]), false);
+  assert.equal(isTextExpanded(16.5, [0]), true);
+  assert.equal(isTextExpanded(24, [0]), true);
+  assert.equal(isTextExpanded(16, [1.92]), true);
+  assert.equal(isTextExpanded(16, [Number.NaN, Number.NaN, 2.5]), true);
 });
 
-test("gravity coordinates follow the threshold bounds", () => {
-  assert.deepEqual(calculateGravityPoint(150, 100, { left: 50, top: 50, width: 200, height: 100 }), { x: 50, y: 50 });
-  assert.deepEqual(calculateGravityPoint(150, 100, { left: 50, top: 50, width: 0, height: 100 }), { x: 56, y: 24 });
+test("hash resolution accepts valid release fragments and rejects unknown hashes", () => {
+  const valid = new Set(["introspection-i-remastered", "moonstone", "sun-original"]);
+  assert.equal(releaseSlugFromHash("#release-moonstone", valid), "moonstone");
+  assert.equal(releaseSlugFromHash("release-sun-original", valid), "sun-original");
+  assert.equal(releaseSlugFromHash("#moonstone", valid), "moonstone");
+  assert.equal(releaseSlugFromHash("#releases", valid), undefined);
+  assert.equal(releaseSlugFromHash("", valid), undefined);
 });
 
-test("the most visible intersecting section wins", () => {
-  const project = { id: "project" } as Element;
-  const releases = { id: "releases" } as Element;
-  const entries = [
-    { intersectionRatio: 0.2, isIntersecting: true, target: project },
-    { intersectionRatio: 0.6, isIntersecting: true, target: releases },
-    { intersectionRatio: 0.9, isIntersecting: false, target: project },
-  ];
-
-  assert.equal(mostVisibleSectionId(entries), "releases");
-  assert.equal(mostVisibleSectionId([]), undefined);
+test("keyboard index stepping handles arrows, Home, End, and bounds", () => {
+  assert.equal(nextIndexPosition(0, "ArrowDown", 11), 1);
+  assert.equal(nextIndexPosition(0, "ArrowUp", 11), 0);
+  assert.equal(nextIndexPosition(10, "ArrowRight", 11), 10);
+  assert.equal(nextIndexPosition(5, "ArrowLeft", 11), 4);
+  assert.equal(nextIndexPosition(5, "Home", 11), 0);
+  assert.equal(nextIndexPosition(5, "End", 11), 10);
+  assert.equal(nextIndexPosition(5, "Enter", 11), undefined);
+  assert.equal(nextIndexPosition(-1, "ArrowDown", 11), undefined);
 });
