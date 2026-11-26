@@ -72,17 +72,18 @@ test("keyboard navigation reaches every Bandcamp album page with visible focus a
 
   const indexClearance = await page.evaluate(() => {
     const nav = document.querySelector("#catalog-index")!.getBoundingClientRect();
-    const first = document.querySelector(".index-link")!.getBoundingClientRect();
-    const catalog = document.querySelector(".catalog-link")!.getBoundingClientRect();
+    const links = [...document.querySelectorAll("#catalog-index .index-link")];
+    const first = links[0]!.getBoundingClientRect();
+    const last = links.at(-1)!.getBoundingClientRect();
     return {
       firstLeft: first.left - nav.left,
-      catalogLeft: catalog.left - nav.left,
-      catalogBottom: nav.bottom - catalog.bottom,
+      lastLeft: last.left - nav.left,
+      lastBottom: nav.bottom - last.bottom,
     };
   });
   expect(indexClearance.firstLeft).toBeGreaterThanOrEqual(7);
-  expect(indexClearance.catalogLeft).toBeGreaterThanOrEqual(7);
-  expect(indexClearance.catalogBottom).toBeGreaterThanOrEqual(7);
+  expect(indexClearance.lastLeft).toBeGreaterThanOrEqual(7);
+  expect(indexClearance.lastBottom).toBeGreaterThanOrEqual(7);
 
   const firstIndexLink = page.locator(".index-link").first();
   await firstIndexLink.focus();

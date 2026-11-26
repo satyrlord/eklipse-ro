@@ -136,7 +136,7 @@ iframe:focus-visible {
   overflow: hidden;
 }
 
-.outbound-icon {
+.relation-arrow {
   width: 0.95em;
   height: 0.95em;
   flex: 0 0 auto;
@@ -318,7 +318,6 @@ iframe:focus-visible {
 .text-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 44px;
   font-family: var(--display);
   font-size: var(--type-label);
@@ -597,8 +596,7 @@ iframe:focus-visible {
 .primary-action {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.1rem;
+  justify-content: center;
   min-height: 3.25rem;
   height: auto;
   padding: 0.75rem 1.1rem;
@@ -761,12 +759,6 @@ iframe:focus-visible {
 
   :root:not(.orrery-on):not(.text-expanded) .index-name small {
     display: none;
-  }
-
-  :root:not(.orrery-on):not(.text-expanded) .catalog-link {
-    flex: none;
-    margin-left: 8px;
-    white-space: nowrap;
   }
 
   :root:not(.orrery-on):not(.text-expanded) .release-card {
@@ -1248,14 +1240,6 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
     display: inline;
     margin-left: 0.35em;
     font-size: var(--type-meta);
-  }
-
-  html.orrery-on .catalog-link {
-    flex: none;
-    align-self: center;
-    margin-left: 10px;
-    white-space: nowrap;
-    font-size: var(--type-label);
   }
 
   html.orrery-on .catalog-releases {

@@ -224,9 +224,9 @@ The catalog index `<nav>` uses real fragment links (`href="#release-<slug>"`)
 grouped under `Releases` and `Original versions`. Archive rows omit the
 `(original version)` suffix because their group heading already says it. On
 desktop in Orrery mode it sits in the fixed left column. At `760px` and below
-it forms a fixed `64px` horizontal scroll strip along the bottom edge. The full
-catalog Bandcamp link follows the strip and points to the official `/music`
-catalog page.
+it forms a fixed `64px` horizontal scroll strip along the bottom edge. The
+header holds the `eklipse on Bandcamp` project link so the index contains only
+release links.
 
 ### Release Panel and Collapsible Mobile Sheet
 

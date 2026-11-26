@@ -64,7 +64,7 @@ function renderRelationLink(release: OrreryRelease): string {
   if (!relation) {
     return "";
   }
-  return `\n              <a class="release-relation" href="#release-${relation.targetSlug}" data-release-target="${relation.targetSlug}"><span class="relation-tether" aria-hidden="true"></span><span>${relation.text}</span><svg class="outbound-icon relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>`;
+  return `\n              <a class="release-relation" href="#release-${relation.targetSlug}" data-release-target="${relation.targetSlug}"><span class="relation-tether" aria-hidden="true"></span><span>${relation.text}</span><svg class="relation-arrow" aria-hidden="true"><use href="#arrow-right"></use></svg></a>`;
 }
 
 function renderCurrentRelease(release: OrreryRelease, index: number): string {
@@ -89,7 +89,7 @@ function renderCurrentRelease(release: OrreryRelease, index: number): string {
               <iframe class="bandcamp-player" title="${release.title} by eklipse — Bandcamp album player" src="${playerSource(release.playerId!)}" loading="lazy"></iframe>
           </div>
           <div class="release-actions">
-            <a class="primary-action btn btn-primary" href="${release.href}">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <a class="primary-action btn btn-primary" href="${release.href}">Open album on Bandcamp</a>
             <button class="panel-back" type="button" hidden>All releases</button>
           </div>
         </article>`;
@@ -111,7 +111,7 @@ function renderArchiveRelease(release: OrreryRelease): string {
           <div class="release-details" id="details-${release.slug}">${relation}
           </div>
           <div class="release-actions">
-            <a class="primary-action btn btn-primary" href="${release.href}">Open album on Bandcamp <svg class="outbound-icon" aria-hidden="true"><use href="#arrow-out"></use></svg></a>
+            <a class="primary-action btn btn-primary" href="${release.href}">Open album on Bandcamp</a>
             <button class="panel-back" type="button" hidden>All releases</button>
           </div>
         </article>`;

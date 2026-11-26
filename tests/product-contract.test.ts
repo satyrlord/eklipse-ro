@@ -120,17 +120,19 @@ test("catalog index groups all eleven releases with fragment links and Bandcamp 
   assert.equal(archiveLinks.length, 3);
 
   const allIndexLinks = [...currentLinks, ...archiveLinks];
+  assert.equal(elements(nav, "a").length, orreryReleases.length, "catalog index must not duplicate the Bandcamp link");
   assert.deepEqual(
     allIndexLinks.map((link) => attribute(link, "href")),
     orreryReleases.map((release) => `#release-${release.slug}`),
   );
 
   const projectLink = elements(document, "a").find((link) => hasClass(link, "project-link"))!;
-  const catalogLink = elements(document, "a").find((link) => hasClass(link, "catalog-link"))!;
+  const footerLink = elements(document.querySelector("footer")!, "a")[0]!;
   assert.equal(normalizedText(projectLink), "eklipse on Bandcamp");
   assert.equal(attribute(projectLink, "href"), bandcampProjectUrl);
-  assert.equal(normalizedText(catalogLink), "Full catalog on Bandcamp");
-  assert.equal(attribute(catalogLink, "href"), bandcampCatalogUrl);
+  assert.equal(normalizedText(footerLink), "Full catalog on Bandcamp");
+  assert.equal(attribute(footerLink, "href"), bandcampCatalogUrl);
+  assert.doesNotMatch(html, /arrow-out/, "outbound links must not render arrow-out icons");
 });
 
 test("only the three verified original-remaster pairs carry relation links", () => {

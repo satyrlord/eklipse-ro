@@ -428,7 +428,7 @@ test("keyboard index, hashchange, visibilitychange, touch hint, and context loss
   await expect(page.locator("#releases")).toBeFocused();
   await expect(page.locator("#release-nostalgia-remastered .panel-back")).toBeVisible();
 
-  // Desktop 1100x800 fits all index items and catalog link cleanly without clipping
+  // Desktop 1100x800 fits all index items cleanly without clipping
   await page.setViewportSize({ width: 1100, height: 800 });
   const laptopOverflow = await page.locator("#catalog-index").evaluate((node) => node.scrollHeight <= node.clientHeight + 2);
   expect(laptopOverflow).toBe(true);
