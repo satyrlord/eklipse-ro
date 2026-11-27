@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "vitest";
-import { orreryReleases } from "../src/release-catalog.ts";
 
 const design = await readFile(new URL("../DESIGN.md", import.meta.url), "utf8");
 const styles = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
-const releaseCatalogStyles = await readFile(new URL("../src/release-catalog.css", import.meta.url), "utf8");
 
 function frontMatter(source: string): string {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -39,27 +37,9 @@ test("DESIGN.md color tokens match the styles.css custom properties", () => {
 
 test("album covers must not appear in CSS backgrounds", () => {
   assert.doesNotMatch(styles, /url\("\/assets\/covers\//, "album covers must not appear in CSS backgrounds");
-  assert.doesNotMatch(releaseCatalogStyles, /url\("\/assets\/covers\//, "album covers must not appear in CSS backgrounds");
 });
 
 test("base backdrop hides when Orrery WebGL mode is active", () => {
   assert.match(styles, /\.space-backdrop\s*\{[^}]*position:\s*fixed;/);
   assert.match(styles, /html\.orrery-on \.space-backdrop[^{]*\{[^}]*display:\s*none;/);
-});
-
-test("every release owns a stylesheet accent rule without inline styles", () => {
-  for (const release of orreryReleases) {
-    assert.ok(
-      releaseCatalogStyles.includes(`.index-link--${release.slug}`),
-      `release-catalog.css must define .index-link--${release.slug}`,
-    );
-    assert.ok(
-      releaseCatalogStyles.includes(`.release-card--${release.slug}`),
-      `release-catalog.css must define .release-card--${release.slug}`,
-    );
-    assert.ok(
-      releaseCatalogStyles.includes(`--release-accent: ${release.accent};`),
-      `release-catalog.css must declare --release-accent: ${release.accent}`,
-    );
-  }
 });

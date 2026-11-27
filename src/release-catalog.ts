@@ -101,7 +101,6 @@ interface CurrentReleaseMarkup {
   description: string;
   pairOf?: string;
   startAngle: number;
-  accent: string;
 }
 
 interface ArchiveReleaseMarkup {
@@ -116,7 +115,6 @@ interface ArchiveReleaseMarkup {
   heading: string;
   pairOf: string;
   startAngle: number;
-  accent: string;
 }
 
 const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
@@ -134,7 +132,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     description: "<p>Slow, melancholic pieces set against harsh, fast jungle.</p>",
     pairOf: "introspection-i-original",
     startAngle: -146,
-    accent: "#ff6748",
   },
   Moonstone: {
     slug: "moonstone",
@@ -149,7 +146,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     description: "<p>The 2008 tracks remastered, plus new ones.</p>",
     pairOf: "moon-original",
     startAngle: -24,
-    accent: "#e6b85e",
   },
   Sunfire: {
     slug: "sunfire",
@@ -164,7 +160,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     description: "<p>The 2006 tracks remastered, plus new ones.</p>",
     pairOf: "sun-original",
     startAngle: 114,
-    accent: "#ffb33f",
   },
   "Nostalgia (remastered edition)": {
     slug: "nostalgia-remastered",
@@ -179,7 +174,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     coverAlt: "Nostalgia (remastered edition) cover",
     description: "<p>Begun around 1999. Sounds of the 1990s and early-2000s dance scene, reworked.</p>",
     startAngle: -84,
-    accent: "#f39bb1",
   },
   "Empty Spaces Here": {
     slug: "empty-spaces-here",
@@ -193,7 +187,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     coverAlt: "Empty Spaces Here album cover",
     description: "<p>Twenty tracks.</p>",
     startAngle: 162,
-    accent: "#d36e4f",
   },
   Idolatry: {
     slug: "idolatry",
@@ -207,7 +200,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     coverAlt: "Idolatry album cover",
     description: "<p>Twelve tracks.</p>",
     startAngle: 60,
-    accent: "#ffb43f",
   },
   Illusions: {
     slug: "illusions",
@@ -221,7 +213,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     coverAlt: "Illusions album cover",
     description: "<p>Twelve tracks, with drum and bass in the mix.</p>",
     startAngle: -154,
-    accent: "#6ed7e7",
   },
   "Introspection II": {
     slug: "introspection-ii",
@@ -235,7 +226,6 @@ const currentReleaseMarkup: Record<string, CurrentReleaseMarkup> = {
     coverAlt: "Introspection II album cover",
     description: "<p>Fourteen tracks.</p>",
     startAngle: -12,
-    accent: "#72d6c2",
   },
 };
 
@@ -252,7 +242,6 @@ const archiveReleaseMarkup: Record<string, ArchiveReleaseMarkup> = {
     heading: "Introspection I <small>(original version)</small>",
     pairOf: "introspection-i-remastered",
     startAngle: -112,
-    accent: "#75d7c7",
   },
   "Moon (original version)": {
     slug: "moon-original",
@@ -266,7 +255,6 @@ const archiveReleaseMarkup: Record<string, ArchiveReleaseMarkup> = {
     heading: "Moon <small>(original version)</small>",
     pairOf: "moonstone",
     startAngle: -52,
-    accent: "#c5d4ea",
   },
   "Sun (original version)": {
     slug: "sun-original",
@@ -280,7 +268,6 @@ const archiveReleaseMarkup: Record<string, ArchiveReleaseMarkup> = {
     heading: "Sun <small>(original version)</small>",
     pairOf: "sunfire",
     startAngle: 88,
-    accent: "#ff9c58",
   },
 };
 
@@ -303,7 +290,6 @@ export interface OrreryRelease {
   playerId?: string;
   pairOf?: string;
   startAngle: number;
-  accent: string;
 }
 
 export const orreryReleases: readonly OrreryRelease[] = [
@@ -328,7 +314,6 @@ export const orreryReleases: readonly OrreryRelease[] = [
       playerId: entry.playerId,
       pairOf: markup.pairOf,
       startAngle: markup.startAngle,
-      accent: markup.accent,
     };
   }),
   ...archiveReleaseLedger.map((entry): OrreryRelease => {
@@ -350,7 +335,6 @@ export const orreryReleases: readonly OrreryRelease[] = [
       coverAlt: `${entry.title} cover`,
       pairOf: markup.pairOf,
       startAngle: markup.startAngle,
-      accent: markup.accent,
     };
   }),
 ];

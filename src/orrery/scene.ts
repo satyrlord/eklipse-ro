@@ -70,6 +70,8 @@ export interface OrrerySceneOptions {
 
 export interface OrrerySceneApi {
   setSelected: (slug: string) => void;
+  /** Shows the hover state of one plate without a camera flight. Use null to clear it. */
+  preview: (slug: string | null) => void;
   focus: (slug: string) => void;
   unfocus: () => void;
   relayout: () => void;
@@ -282,6 +284,8 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   let selectedSlug = initialSelected;
   let focusedSlug: string | null = initialFocus;
   let hoveredSlug: string | null = null;
+  // The catalog index sets this slug on pointer hover or keyboard focus of one link.
+  let previewSlug: string | null = null;
   let flight: ActiveFlight | null = null;
 
   const scheduleDemandRender = () => {
@@ -746,6 +750,9 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       hoveredSlug = null;
     }
     canvas.classList.toggle("is-hovering", Boolean(hoveredSlug));
+    if (!hoveredSlug && !focusedSlug && previewSlug) {
+      hoveredSlug = previewSlug;
+    }
 
     const pairOfSelected = releaseBySlug.get(selectedSlug)?.pairOf;
     const lerp = advanceMotion ? 0.14 : 1;
@@ -939,6 +946,13 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   return {
     setSelected(slug: string) {
       selectedSlug = slug;
+      scheduleDemandRender();
+    },
+    preview(slug: string | null) {
+      if (slug === previewSlug) {
+        return;
+      }
+      previewSlug = slug;
       scheduleDemandRender();
     },
     focus(slug: string) {

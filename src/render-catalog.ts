@@ -17,11 +17,12 @@ function playerSource(playerId: string): string {
 function renderIndexItem(release: OrreryRelease): string {
   // Archive rows sit under the "Original versions" heading, so their edition suffix would only repeat it
   const edition = release.edition && release.kind !== "archive" ? ` <small>(${release.edition})</small>` : "";
-  const fullDate = release.dateLabel !== String(release.year) ? `<span class="sr-only">, ${release.dateLabel}</span>` : "";
+  // The visible year is hidden from assistive technology. The full date follows the title once, as in "Moon, 2008".
+  const fullDate = `<span class="sr-only">, ${release.dateLabel}</span>`;
   return `              <li>
-                <a class="index-link index-link--${release.slug}" href="#release-${release.slug}" data-release="${release.slug}">
-                  <span class="index-swatch" aria-hidden="true"></span>
-                  <span class="index-year">${release.year}</span>
+                <a class="index-link" href="#release-${release.slug}" data-release="${release.slug}">
+                  <img class="index-thumb" src="/assets/covers/index/${release.cover}" alt="" width="64" height="64" decoding="async">
+                  <span class="index-year" aria-hidden="true">${release.year}</span>
                   <span class="index-name"><span class="index-title">${release.mainTitle}</span>${edition}${fullDate}</span>
                 </a>
               </li>`;

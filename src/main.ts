@@ -1,5 +1,4 @@
 import "./styles.css";
-import "./release-catalog.css";
 import { orreryReleases } from "./release-catalog.ts";
 import { isTextExpanded, nextIndexPosition, releaseSlugFromHash } from "./runtime.ts";
 import { computeFreeRect, DESKTOP_BREAKPOINT, type RectBounds } from "./orrery/layout.ts";
@@ -104,7 +103,7 @@ function syncOrreryHint(): void {
   if (state.focused) {
     text = isTouchInput ? "" : "Esc to return";
   } else if (!hintRetired) {
-    text = isTouchInput ? "Drag to orbit · tap a cover" : "Drag to orbit · click a cover";
+    text = isTouchInput ? "Drag to orbit · tap a cover or title" : "Drag to orbit · click a cover or title";
   }
   hintEl.classList.toggle("is-quiet", text === "");
   if (text) {
@@ -239,7 +238,17 @@ function announceStatus(message: string): void {
   statusEl.textContent = message;
 }
 
-function selectRelease(slug: string, updateHash = true, deferPlayer = false): void {
+// Arrow-key steps update the panel at once. The camera flight and the status announcement wait until the steps settle.
+const KEYBOARD_SETTLE_MS = 250;
+let keyboardSettleTimer = 0;
+
+function cancelKeyboardSettle(): void {
+  window.clearTimeout(keyboardSettleTimer);
+  keyboardSettleTimer = 0;
+}
+
+function selectRelease(slug: string, updateHash = true, deferPlayer = false, settleFromKeyboard = false): void {
+  cancelKeyboardSettle();
   hintRetired = true;
   state.selected = slug;
   state.focused = slug;
@@ -247,7 +256,10 @@ function selectRelease(slug: string, updateHash = true, deferPlayer = false): vo
   syncOrreryPlayers(deferPlayer);
 
   const release = releaseBySlug.get(slug)!;
-  announceStatus(`Selected ${release.title}, ${release.dateLabel}.`);
+  const settle = () => {
+    announceStatus(`Selected ${release.title}, ${release.dateLabel}.`);
+    sceneApi?.focus(slug);
+  };
 
   if (mobileQuery.matches) {
     indexLinkBySlug.get(slug)!.scrollIntoView({
@@ -262,10 +274,18 @@ function selectRelease(slug: string, updateHash = true, deferPlayer = false): vo
   }
 
   sceneApi?.setSelected(slug);
-  sceneApi?.focus(slug);
+  if (settleFromKeyboard) {
+    keyboardSettleTimer = window.setTimeout(() => {
+      keyboardSettleTimer = 0;
+      settle();
+    }, KEYBOARD_SETTLE_MS);
+  } else {
+    settle();
+  }
 }
 
 function unfocusRelease(): void {
+  cancelKeyboardSettle();
   if (!state.focused) {
     return;
   }
@@ -314,6 +334,7 @@ async function mountScene(): Promise<void> {
 }
 
 function disableOrrery(): void {
+  cancelKeyboardSettle();
   mountGeneration += 1;
   sceneApi?.dispose();
   sceneApi = null;
@@ -382,6 +403,13 @@ for (const link of indexLinks) {
     event.preventDefault();
     selectRelease(link.dataset.release!);
   });
+  // Hover and keyboard focus show the plate of the link in the orbit without a camera flight
+  const showPreview = () => sceneApi?.preview(link.dataset.release!);
+  const clearPreview = () => sceneApi?.preview(null);
+  link.addEventListener("pointerenter", showPreview);
+  link.addEventListener("pointerleave", clearPreview);
+  link.addEventListener("focus", showPreview);
+  link.addEventListener("blur", clearPreview);
 }
 
 indexNav.addEventListener("keydown", (event) => {
@@ -399,7 +427,7 @@ indexNav.addEventListener("keydown", (event) => {
   const nextSlug = nextLink.dataset.release!;
   nextLink.focus();
   if (nextSlug !== state.selected || nextSlug !== state.focused) {
-    selectRelease(nextSlug, true, true);
+    selectRelease(nextSlug, true, true, true);
   }
 });
 
@@ -474,3 +502,15 @@ void document.fonts.ready.then(syncTextMode);
 const textObserver = new ResizeObserver(syncTextMode);
 textObserver.observe(wordmarkEl);
 textObserver.observe(summaryEl);
+
+// A short viewport can clip the end of the index. The class shows a bottom fade until the visitor scrolls to the end.
+function syncIndexOverflow(): void {
+  indexNav.classList.toggle("has-more-below", indexNav.scrollTop + indexNav.clientHeight < indexNav.scrollHeight - 2);
+}
+indexNav.addEventListener("scroll", syncIndexOverflow, { passive: true });
+const indexOverflowObserver = new ResizeObserver(syncIndexOverflow);
+// The nav box and its groups change size independently (viewport resize, font load, and mode changes)
+for (const node of [indexNav, ...indexNav.children]) {
+  indexOverflowObserver.observe(node);
+}
+syncIndexOverflow();

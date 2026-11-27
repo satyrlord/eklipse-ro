@@ -30,7 +30,6 @@ src/render-catalog.ts      build-time renderer that expands the catalog template
 src/main.ts                browser runtime and progressive Orrery loader
 src/runtime.ts             typed runtime helpers
 src/styles.css             Tailwind, daisyUI, tokens, base layout, and Orrery shell
-src/release-catalog.css    per-release accent classes
 src/orrery/layout.ts       pure Orrery scale, projection, and camera math
 src/orrery/shaders.ts      GLSL shaders for disk, photon glow, and plates
 src/orrery/scene.ts        lazy-loaded three.js WebGL scene controller
@@ -60,8 +59,9 @@ Author catalog facts and release markup in `src/release-catalog.ts`.
 release facts and markup in `src/release-catalog.ts`. The test ledger helper
 re-exports these records. Update affected contracts and fixed test assertions
 with each catalog change. Add 1200px covers under `public/assets/covers/` and
-derived 768px orbit textures under `public/assets/covers/orbit/` when
-necessary. Keep the renderer-owned catalog regions intact.
+derived 768px orbit textures under `public/assets/covers/orbit/` and 64px
+index thumbnails under `public/assets/covers/index/` when necessary. Keep the
+renderer-owned catalog regions intact.
 
 `npm run test:coverage` records V8 coverage for TypeScript source. The browser
 gate records Istanbul coverage for the real production bundle. No coverage

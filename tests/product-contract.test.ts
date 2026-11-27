@@ -80,7 +80,10 @@ test("the archive ledger keeps exact URLs, titles, labels, and no players", () =
     releases.flatMap((release) => elements(release, "button")).filter((btn) => hasClass(btn, "sheet-toggle")).length,
     0,
   );
-  assert.equal(elements(document, "img").length, orreryReleases.length);
+  // One cover per release card and one derived thumbnail per index row. No other images.
+  const indexImages = elements(document.getElementById("catalog-index")!, "img");
+  assert.equal(indexImages.length, orreryReleases.length);
+  assert.equal(elements(document, "img").length, orreryReleases.length * 2);
 });
 
 test("the latest release comes first with a linked cover and visible Bandcamp action", () => {
@@ -125,6 +128,24 @@ test("catalog index groups all eleven releases with fragment links and Bandcamp 
     allIndexLinks.map((link) => attribute(link, "href")),
     orreryReleases.map((release) => `#release-${release.slug}`),
   );
+  // Each row shows a derived thumbnail of its own official cover. The visible title names the row.
+  assert.deepEqual(
+    allIndexLinks.map((link) => {
+      const thumbs = elements(link, "img");
+      assert.equal(thumbs.length, 1, `${attribute(link, "href")} needs exactly one cover thumbnail`);
+      assert.equal(attribute(thumbs[0]!, "alt"), "", "the index thumbnail is decorative");
+      return attribute(thumbs[0]!, "src");
+    }),
+    orreryReleases.map((release) => `/assets/covers/index/${release.cover}`),
+  );
+  // Assistive technology reads the title and the full date once. The visible year is hidden from it.
+  for (const [position, link] of allIndexLinks.entries()) {
+    const release = orreryReleases[position]!;
+    const year = elements(link, "span").find((node) => hasClass(node, "index-year"))!;
+    assert.equal(attribute(year, "aria-hidden"), "true");
+    const srDate = elements(link, "span").find((node) => hasClass(node, "sr-only"))!;
+    assert.equal(normalizedText(srDate), `, ${release.dateLabel}`);
+  }
 
   const projectLink = elements(document, "a").find((link) => hasClass(link, "project-link"))!;
   const footerLink = elements(document.querySelector("footer")!, "a")[0]!;

@@ -120,9 +120,8 @@ black hole behind the catalog.
 ## Colors
 
 The palette uses near-black space surfaces with warm bone typography and ember
-outbound emphasis. Per-release accents come from stylesheet classes in
-`src/release-catalog.css` without inline `style` attributes so `style-src 'self'`
-holds.
+outbound emphasis. Album covers carry the per-release color. The site defines
+no separate per-release accent colors.
 
 ### Primary
 
@@ -223,10 +222,21 @@ Three curved ember lines connect the three verified pairs:
 The catalog index `<nav>` uses real fragment links (`href="#release-<slug>"`)
 grouped under `Releases` and `Original versions`. Archive rows omit the
 `(original version)` suffix because their group heading already says it. On
-desktop in Orrery mode it sits in the fixed left column. At `760px` and below
-it forms a fixed `64px` horizontal scroll strip along the bottom edge. The
-header holds the `eklipse on Bandcamp` project link so the index contains only
-release links.
+desktop in Orrery mode it sits in the fixed left column. On desktop viewports
+`840px` high or less, rows use a `32px` minimum height in place of `44px` so
+all eleven rows stay visible. Below `620px` high, the project summary is hidden.
+If rows still overflow, a bottom fade shows until the visitor scrolls to the
+end. At `760px` and below it forms a fixed `64px` horizontal scroll strip along
+the bottom edge. Strip items omit the edition line because the cover, year, and
+group heading identify each item. The header holds the `eklipse on Bandcamp`
+project link so the index contains only release links.
+
+Each row starts with a square thumbnail of its own cover from
+`public/assets/covers/index/`. Each thumbnail is a 64px derivative of the
+official cover. The thumbnail is a small copy of the orbit plate. It has the
+`Rule` frame, archive rows are desaturated, and the selected row has the
+`Event Ember` frame and title underline. Hover or keyboard focus on a row shows
+the hover label of its plate in the orbit without a camera flight.
 
 ### Release Panel and Collapsible Mobile Sheet
 
@@ -244,12 +254,13 @@ primary action remains the strongest control in the panel.
 
 ### Interaction Hint
 
-A single unboxed hint, `Drag to orbit · click a cover` (`tap` on touch), sits
-centered along the bottom edge on desktop and under the header on phones. In
-focus it reads `Esc to return` on desktop and stays hidden on touch, where the
-panel's back button is visible. Once the visitor has selected a cover, the
-overview hint fades out for the rest of the visit. The only on-canvas label is
-the hover label (year and title) for the plate under the pointer.
+A single unboxed hint, `Drag to orbit · click a cover or title` (`tap` on
+touch), sits centered along the bottom edge on desktop and under the header on
+phones. In focus it reads `Esc to return` on desktop and stays hidden on
+touch, where the panel's back button is visible. Once the visitor has selected
+a cover, the overview hint fades out for the rest of the visit. The only
+on-canvas label is the hover label (year and title) for the plate under the
+pointer.
 
 ### Base Document Fallback
 

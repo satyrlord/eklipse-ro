@@ -17,7 +17,7 @@ test("WebGL Orrery renders cover plates and unobstructed desktop orbits", async 
   // The orrery is atmosphere, not a chart: no year axis, no legend keys, no selected-plate label
   await expect(page.locator(".ylabel")).toHaveCount(0);
   await expect(page.locator(".plabel.is-selected")).toHaveCount(0);
-  await expect(page.locator("#orrery-hint")).toHaveText(/^Drag to orbit · (click|tap) a cover$/);
+  await expect(page.locator("#orrery-hint")).toHaveText(/^Drag to orbit · (click|tap) a cover or title$/);
 
   const desktopDims = await page.evaluate(() => ({
     colRight: document.querySelector(".orrery-column")!.getBoundingClientRect().right,
@@ -395,11 +395,14 @@ test("keyboard index, hashchange, visibilitychange, touch hint, and context loss
   await page.setViewportSize({ width: 1440, height: 900 });
   const session = await openSite(page);
 
-  await expect(page.locator("#orrery-hint")).toHaveText("Drag to orbit · tap a cover");
+  await expect(page.locator("#orrery-hint")).toHaveText("Drag to orbit · tap a cover or title");
 
   // Full index keyboard navigation keys + debounced Bandcamp loading + live status
   const firstLink = page.locator(".index-link").first();
   await firstLink.focus();
+  // Keyboard focus on an index link shows the hover label of its plate without a selection
+  await expect(page.locator(".plabel:not(.is-selected)")).toContainText("Introspection I");
+  await expect(page.locator("#release-introspection-i-remastered .panel-back")).toBeHidden();
   const requestsBeforeRapidStep = session.bandcampRequests.length;
   const stepSnapshot = await page.evaluate(() => {
     for (let i = 0; i < 3; i += 1) {
@@ -417,7 +420,9 @@ test("keyboard index, hashchange, visibilitychange, touch hint, and context loss
     };
   });
   expect(stepSnapshot.activeVisible).toBe(true);
-  expect(stepSnapshot.statusText).toContain("Nostalgia");
+  // Rapid steps announce nothing until they settle, then announce only the final release once
+  expect(stepSnapshot.statusText).not.toMatch(/Moonstone|Sunfire|Nostalgia/);
+  await expect(page.locator("#orrery-status")).toHaveText(/^Selected Nostalgia/);
   expect(stepSnapshot.loadedSrcs).toEqual([]);
   await expect.poll(() => session.bandcampRequests.length).toBe(requestsBeforeRapidStep + 1);
   expect(session.bandcampRequests.at(-1)).toContain("album=3728766971");
