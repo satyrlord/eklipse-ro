@@ -189,7 +189,7 @@ function syncSheetControls(): void {
 }
 
 function syncBaseDocumentView(): void {
-  root.classList.remove("orrery-on", "orrery-focused");
+  root.classList.remove("orrery-on", "orrery-focused", "orrery-drawn");
   legendEl.style.removeProperty("top");
   legendEl.setAttribute("aria-hidden", "true");
   releasesPanel.classList.remove("is-sheet-expanded");
@@ -308,7 +308,7 @@ async function mountScene(): Promise<void> {
     if (generation !== mountGeneration || !root.classList.contains("orrery-on")) {
       return;
     }
-    sceneApi = createOrreryScene({
+    const created = createOrreryScene({
       canvas,
       labelLayer,
       panelElement: releasesPanel,
@@ -325,6 +325,13 @@ async function mountScene(): Promise<void> {
         disableOrrery();
       },
     });
+    if (generation !== mountGeneration || !root.classList.contains("orrery-on")) {
+      created.dispose();
+      return;
+    }
+    sceneApi = created;
+    // The scene draws its first frame before it returns. The static backdrop can go now.
+    root.classList.add("orrery-drawn");
   } catch {
     if (generation === mountGeneration) {
       hasWebGL = false;
@@ -350,6 +357,7 @@ function enableOrrery(): void {
   } else if (window.location.hash === "" || window.location.hash === "#releases") {
     state.focused = null;
   }
+  root.classList.remove("orrery-drawn");
   root.classList.add("orrery-on");
   syncOrreryPanelView();
   syncOrreryPlayers(false);

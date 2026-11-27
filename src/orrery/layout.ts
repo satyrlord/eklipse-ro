@@ -10,6 +10,19 @@ const YEAR_STEP = 0.68;
 const BREAK_GAP = 1.3;
 
 const ORBIT_OMEGA_SCALE = 0.15;
+
+// Black-hole scale in world units. One Schwarzschild radius sets the other black-hole sizes.
+export const SCHWARZSCHILD_RADIUS = 0.38;
+// A non-rotating black hole casts a shadow with a radius of 3 * sqrt(3) / 2 Schwarzschild radii.
+export const SHADOW_RADIUS = ((3 * Math.sqrt(3)) / 2) * SCHWARZSCHILD_RADIUS;
+// The accretion disk starts at the innermost stable circular orbit, 3 Schwarzschild radii.
+export const DISK_INNER_RADIUS = 3 * SCHWARZSCHILD_RADIUS;
+export const DISK_OUTER_RADIUS = 3.9;
+// The shader traces only rays that pass nearer than this radius. Other rays get no disk light.
+export const DISK_LIGHT_RADIUS = DISK_OUTER_RADIUS * 1.25;
+// The lensing sphere encloses all traced rays. Ray integration starts at its surface.
+export const LENSING_RADIUS = 5.6;
+
 export const CAMERA_FOV_DEG = 38;
 export const DESKTOP_BREAKPOINT = 760;
 export const DRAG_CLICK_THRESHOLD_PX = 6;

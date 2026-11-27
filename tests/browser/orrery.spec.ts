@@ -5,6 +5,8 @@ import { computeOverviewCoverMetrics } from "../helpers/orrery-metrics.ts";
 import { openSite, readProductionCsp, registerCoverageHook } from "./helpers.ts";
 
 registerCoverageHook();
+// SwiftShader compiles and runs the ray-traced black hole on CPU, so allow headroom beyond the 60s shader wait.
+test.describe.configure({ timeout: 90_000 });
 
 test("WebGL Orrery renders cover plates and unobstructed desktop orbits", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -13,6 +15,8 @@ test("WebGL Orrery renders cover plates and unobstructed desktop orbits", async 
   await expect(page.locator("html")).toHaveClass(/\borrery-on\b/);
   await expect(page.locator("#scene")).toBeVisible();
   await expect.poll(() => page.locator("#scene").evaluate((node) => Number((node as HTMLElement).dataset.renders ?? 0))).toBeGreaterThanOrEqual(1);
+  // The stand-in shadow shows first. The ray-traced black hole replaces it after its shader compiles.
+  await expect(page.locator("#scene")).toHaveAttribute("data-black-hole", "live", { timeout: 60_000 });
 
   // The orrery is atmosphere, not a chart: no year axis, no legend keys, no selected-plate label
   await expect(page.locator(".ylabel")).toHaveCount(0);
@@ -127,12 +131,47 @@ test("deep link focuses that release and loads at most one Bandcamp player at a 
 });
 
 test("reduced motion stops the animation loop and responds to live media changes", async ({ page }) => {
+  await page.addInitScript(() => {
+    const states: string[] = [];
+    (window as unknown as { __blackHoleStates: string[] }).__blackHoleStates = states;
+    const observe = () => {
+      const scene = document.querySelector<HTMLElement>("#scene");
+      if (!scene) {
+        return;
+      }
+      if (scene.dataset.blackHole) {
+        states.push(scene.dataset.blackHole);
+      }
+      new MutationObserver((records) => {
+        for (const record of records) {
+          if (record.oldValue) {
+            states.push(record.oldValue);
+          }
+        }
+        if (scene.dataset.blackHole) {
+          states.push(scene.dataset.blackHole);
+        }
+      }).observe(scene, { attributes: true, attributeFilter: ["data-black-hole"], attributeOldValue: true });
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", observe, { once: true });
+    } else {
+      observe();
+    }
+  });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
   const session = await openSite(page);
 
   const canvas = page.locator("#scene");
   await expect(canvas).toHaveAttribute("data-loop", "idle");
+  // With reduced motion, the ray-traced black hole replaces the stand-in in one render, without a fade.
+  await expect(canvas).toHaveAttribute("data-black-hole", "live", { timeout: 60_000 });
+  const blackHoleStates = await page.evaluate(
+    () => (window as unknown as { __blackHoleStates: string[] }).__blackHoleStates,
+  );
+  expect(blackHoleStates).not.toContain("fading");
+  expect(blackHoleStates.at(-1)).toBe("live");
 
   const settledRenders = await canvas.evaluate((node) => Number((node as HTMLElement).dataset.renders ?? 0));
   await page.waitForTimeout(250);
@@ -346,7 +385,8 @@ test("normal-motion flights complete and relayout across desktop and mobile view
   await page.mouse.up();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.mouse.move(sunX, sunY);
-  await expect(page.locator(".plabel")).toBeHidden();
+  // Confirm Sunfire moved away from its pre-drag screen position (another plate or empty space may now sit there).
+  await expect(page.locator('.plabel[data-slug="sunfire"]')).toBeHidden();
 
   // Mobile deep link scrolls active index link into strip bounds
   await page.setViewportSize({ width: 390, height: 844 });
@@ -500,6 +540,8 @@ test("keyboard index, hashchange, visibilitychange, touch hint, and context loss
   });
   await expect(page.locator("html")).toHaveClass(/\btext-expanded\b/);
   await expect(page.locator("html")).not.toHaveClass(/\borrery-on\b/);
+  await expect(page.locator("html")).not.toHaveClass(/\borrery-drawn\b/);
+  await expect(page.locator(".space-backdrop")).toBeVisible();
   await page.locator('.index-link[data-release="moonstone"]').click();
   await expect(page).toHaveURL(/#release-moonstone$/);
 
@@ -531,6 +573,66 @@ test("keyboard index, hashchange, visibilitychange, touch hint, and context loss
     document.querySelector("#scene")!.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
   });
   await expect(page.locator("html")).not.toHaveClass(/\borrery-on\b/);
+  await expect(page.locator("html")).not.toHaveClass(/\borrery-drawn\b/);
+  await expect(page.locator(".space-backdrop")).toBeVisible();
   await expect(page.locator(".release-card")).toHaveCount(11);
   session.assertClean();
+});
+
+test("static backdrop stays visible until the Orrery canvas draws its first frame", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const consoleErrors: string[] = [];
+  const localRequestFailures: string[] = [];
+  const pageErrors: string[] = [];
+  page.on("console", (message) => {
+    const loc = message.location().url;
+    if (message.type() === "error" && (!loc || loc.startsWith("http://127.0.0.1:4173"))) {
+      consoleErrors.push(message.text());
+    }
+  });
+  page.on("requestfailed", (request) => {
+    if (request.url().startsWith("http://127.0.0.1:4173")) {
+      localRequestFailures.push(`${request.url()}: ${request.failure()?.errorText}`);
+    }
+  });
+  page.on("pageerror", (error) => {
+    pageErrors.push(error.message);
+  });
+
+  let releaseScene!: () => void;
+  const sceneHeld = new Promise<void>((resolve) => {
+    releaseScene = resolve;
+  });
+  let sceneRequested!: () => void;
+  const sceneRequest = new Promise<void>((resolve) => {
+    sceneRequested = resolve;
+  });
+  // Hold the scene chunk, so the page stays in the state before the first frame.
+  await page.route("**/assets/scene-*.js", async (route) => {
+    sceneRequested();
+    await sceneHeld;
+    await route.fallback();
+  });
+  await page.route("https://bandcamp.com/**", (route) => route.abort());
+
+  try {
+    await page.goto("/");
+    await sceneRequest;
+
+    await expect(page.locator("html")).toHaveClass(/\borrery-on\b/);
+    await expect(page.locator("html")).not.toHaveClass(/\borrery-drawn\b/);
+    await expect(page.locator(".space-backdrop")).toBeVisible();
+
+    releaseScene();
+    await expect(page.locator("html")).toHaveClass(/\borrery-drawn\b/);
+    await expect(page.locator(".space-backdrop")).toBeHidden();
+    expect(await page.locator("#scene").evaluate((node) => Number((node as HTMLElement).dataset.renders ?? 0))).toBeGreaterThanOrEqual(1);
+    await expect(page.locator("#scene")).toHaveAttribute("data-black-hole", /^(placeholder|fading|live)$/);
+    expect(consoleErrors, "console errors").toEqual([]);
+    expect(localRequestFailures, "local request failures").toEqual([]);
+    expect(pageErrors, "uncaught page errors").toEqual([]);
+  } finally {
+    releaseScene();
+    await page.unroute("**/assets/scene-*.js");
+  }
 });

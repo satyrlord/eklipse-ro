@@ -893,8 +893,12 @@ html.orrery-on body {
   overflow: hidden;
 }
 
-html.orrery-on .space-backdrop,
 html.orrery-on .site-footer {
+  display: none;
+}
+
+/* The static backdrop stays until the canvas draws its first frame, so the page is not empty while the scene loads */
+html.orrery-on.orrery-drawn .space-backdrop {
   display: none;
 }
 

@@ -31,7 +31,7 @@ src/main.ts                browser runtime and progressive Orrery loader
 src/runtime.ts             typed runtime helpers
 src/styles.css             Tailwind, daisyUI, tokens, base layout, and Orrery shell
 src/orrery/layout.ts       pure Orrery scale, projection, and camera math
-src/orrery/shaders.ts      GLSL shaders for disk, photon glow, and plates
+src/orrery/shaders.ts      GLSL shaders for the ray-traced black hole and plates
 src/orrery/scene.ts        lazy-loaded three.js WebGL scene controller
 vite.config.ts             Tailwind and conditional Istanbul setup
 vitest.config.ts           Vitest and V8 coverage setup

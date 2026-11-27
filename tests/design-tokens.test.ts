@@ -39,7 +39,8 @@ test("album covers must not appear in CSS backgrounds", () => {
   assert.doesNotMatch(styles, /url\("\/assets\/covers\//, "album covers must not appear in CSS backgrounds");
 });
 
-test("base backdrop hides when Orrery WebGL mode is active", () => {
+test("base backdrop hides only after the Orrery canvas draws its first frame", () => {
   assert.match(styles, /\.space-backdrop\s*\{[^}]*position:\s*fixed;/);
-  assert.match(styles, /html\.orrery-on \.space-backdrop[^{]*\{[^}]*display:\s*none;/);
+  assert.match(styles, /html\.orrery-on\.orrery-drawn \.space-backdrop[^{]*\{[^}]*display:\s*none;/);
+  assert.doesNotMatch(styles, /html\.orrery-on \.space-backdrop/);
 });

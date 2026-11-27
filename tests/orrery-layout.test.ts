@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { orreryReleases } from "../src/release-catalog.ts";
 import {
+  DISK_INNER_RADIUS,
+  DISK_LIGHT_RADIUS,
+  DISK_OUTER_RADIUS,
+  LENSING_RADIUS,
+  SCHWARZSCHILD_RADIUS,
+  SHADOW_RADIUS,
   YEAR_BOTTOM,
   YEAR_BREAK_HIGH,
   YEAR_BREAK_LOW,
@@ -48,6 +54,21 @@ test("Keplerian angular speed decreases strictly with orbit radius", () => {
   const outerOmega = orbitAngularSpeed(radiusOfYear(2006));
   assert.ok(innerOmega > outerOmega);
   assert.ok(Math.abs(orbitAngularSpeed(4) - 0.15 / 8) < 1e-12);
+});
+
+test("black-hole scale follows Schwarzschild geometry and stays inside the innermost orbit", () => {
+  // Critical impact parameter of a Schwarzschild black hole: 3 * sqrt(3) / 2 = 2.598 Schwarzschild radii.
+  assert.ok(Math.abs(SHADOW_RADIUS / SCHWARZSCHILD_RADIUS - 2.598) < 0.001);
+  assert.ok(Math.abs(DISK_INNER_RADIUS / SCHWARZSCHILD_RADIUS - 3) < 1e-9);
+  assert.ok(SHADOW_RADIUS < DISK_INNER_RADIUS);
+  assert.ok(DISK_INNER_RADIUS < DISK_OUTER_RADIUS);
+  assert.ok(DISK_OUTER_RADIUS < DISK_LIGHT_RADIUS);
+  // A 10% margin keeps the traced region inside the polygonal lensing sphere.
+  assert.ok(LENSING_RADIUS > DISK_LIGHT_RADIUS * 1.1);
+
+  const innermostOrbit = Math.min(...orreryReleases.map((release) => radiusOfYear(yearValue(release))));
+  assert.ok(LENSING_RADIUS < innermostOrbit, "the lensing sphere must stay inside the innermost cover orbit");
+  assert.ok(DISK_OUTER_RADIUS < innermostOrbit - 1.5, "the disk must end well inside the innermost cover orbit");
 });
 
 test("freeRect and view offset adapt to desktop panels and mobile sheet chrome", () => {

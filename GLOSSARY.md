@@ -5,6 +5,8 @@ Keep published release titles, tool names, and code identifiers exact.
 For skill workflow terms, read the
 [skill glossary](.github/skills/create-skill/GLOSSARY.md).
 
+- **Accretion disk:** The thin ring of hot gas that orbits the black hole. Its
+  inner edge is at 3 Schwarzschild radii.
 - **Archive original:** One of the three original editions in the archive. Each
   has a Bandcamp link and no player.
 - **Bandcamp player:** An official album player inside an HTML iframe.
@@ -38,11 +40,17 @@ For skill workflow terms, read the
   year.
 - **Overview pose:** The camera position that shows all eleven orbits inside the
   free viewport area.
+- **Photon ring:** The thin bright ring at the shadow edge. Light that circles
+  the black hole one or more times makes this ring.
 - **Plate:** A billboarded WebGL cover plane that orbits the black hole.
 - **Production artifact:** The static files that a build creates for deployment.
 - **Recovery link:** A direct album link beside or beneath a player. The link
   remains available if the player fails.
 - **Runtime:** Code that executes in the browser after the page loads.
+- **Schwarzschild radius:** The event horizon radius of a non-rotating black
+  hole. The Orrery sets all black-hole sizes from this radius.
+- **Shadow:** The dark area at the center of the black-hole image. Light rays
+  that point into this area fall into the black hole.
 - **Static site:** A site that serves files without a server-side application.
 - **Temporary artifact:** A work file under ignored `tmp/`. It does not define a
   product requirement.

@@ -127,12 +127,13 @@ no separate per-release accent colors.
 
 - **Event Ember** (`#ff6748`): Use for the primary Bandcamp action button, active
   index underline, selected orbit ring, selected plate frame, and tethers.
-- **Deep Ember** (`#a93225`): Use in the outer cooling edge of the accretion
-  disk shader.
+- **Deep Ember** (`#a93225`): Use in the coolest and most redshifted gas of the
+  accretion disk shader.
 
 ### Secondary
 
-- **Gold** (`#e6b85e`): Use in the inner accretion disk and photon halo.
+- **Gold** (`#e6b85e`): Use in the hot inner accretion disk and the photon
+  ring.
 
 ### Neutral
 
@@ -181,9 +182,42 @@ files for the main page and the error page.
 
 ### Black Hole and Star Field
 
-A central black sphere (`radius = 1`), an additive accretion-disk shader ring
-with Keplerian swirl and relativistic Doppler beaming, and a camera-aligned
-photon-ring glow billboard render inside a seeded 1800-star sphere.
+The black hole is a non-rotating (Schwarzschild) black hole. One Schwarzschild
+radius is `0.38` world units, and `src/orrery/layout.ts` sets all black-hole
+sizes from it.
+
+- A fragment shader on a lensing sphere (`radius = 5.6`) traces one light ray
+  for each pixel. Each ray bends along a Schwarzschild null geodesic.
+- The rays make the dark shadow (radius `2.598` Schwarzschild radii) and a thin
+  photon ring at its edge. They also show the lensed image of the far disk, which
+  bends over and under the shadow.
+- The shader filters detail that is smaller than one pixel. The shader draws
+  the photon ring as a smooth line with pixel coverage. Near the shadow edge,
+  the shader traces five rays for each pixel. Disk streaks that are finer than
+  one pixel fade to their mean brightness. This prevents speckles and moire.
+- Loop counts are uniforms, and loop-invoked shading helpers keep one call site
+  inside their loops. The Direct3D compiler inlines calls and unrolls constant
+  loops, so this keeps the compile time short.
+- Load order: the catalog text paints first, above the static vector backdrop.
+  The backdrop stays visible while the scene code loads. When the canvas draws
+  its first frame, the root gets the `orrery-drawn` class and the backdrop goes
+  away. The first frame shows the plates, the orbits, and a stand-in black
+  hole: the dark shadow with a soft gold and ember glow.
+- Background shader compile: the ray-tracer shader compiles in the background
+  without blocking the page. When it is ready, the ray-traced black hole fades
+  in over `600ms` and the stand-in goes away. The canvas `data-black-hole`
+  attribute shows the state: `placeholder`, `fading`, or `live`.
+- A thin accretion disk extends from the innermost stable circular orbit
+  (`3` Schwarzschild radii) to `3.9` world units. The disk light follows the
+  thin-disk temperature profile.
+- Gravitational redshift and Doppler beaming make the approaching side of the
+  disk brighter and hotter. The receding side is dimmer and redder.
+- Keplerian shear pulls the disk gas into trailing spiral streaks. The disk
+  turns in the same direction as the plates.
+- An opaque black sphere with the shadow radius hides the far halves of the
+  orbit lines.
+- A seeded 1800-star sphere draws before the black hole. The disk gas covers the
+  stars behind it.
 
 ### Cover Plates and Orbits
 
@@ -268,6 +302,8 @@ When JavaScript is off, WebGL is unavailable, or `.text-expanded` is active,
 all eleven `<article>` blocks stay visible in normal scroll flow above a quiet
 static vector black hole (`.space-backdrop`), with `Introspection I
 (remastered edition)` visible in the first viewport and a visible site footer.
+The same backdrop also shows in Orrery mode until the canvas draws its first
+frame.
 
 ## Interaction and Motion
 
@@ -284,7 +320,8 @@ static vector black hole (`.space-backdrop`), with `Introspection I
   freeze, damping turns off, camera flights snap immediately, and CSS
   transitions turn off. The continuous `requestAnimationFrame` loop stops, and
   the scene renders one frame on demand for each interaction, texture load, or
-  resize. Live changes to the media query stop or restart the loop immediately.
+  resize. The ray-traced black hole replaces the stand-in in one frame, without
+  a fade. Live changes to the media query stop or restart the loop immediately.
 
 ## Rules
 

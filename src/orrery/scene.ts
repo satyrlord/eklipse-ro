@@ -1,8 +1,7 @@
 import {
-  AdditiveBlending,
+  BackSide,
   BufferAttribute,
   BufferGeometry,
-  DoubleSide,
   Line,
   LineBasicMaterial,
   LineDashedMaterial,
@@ -10,12 +9,12 @@ import {
   MathUtils,
   Mesh,
   MeshBasicMaterial,
+  NormalBlending,
   PerspectiveCamera,
   PlaneGeometry,
   Points,
   PointsMaterial,
   Raycaster,
-  RingGeometry,
   Scene,
   ShaderMaterial,
   SphereGeometry,
@@ -29,9 +28,15 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { OrreryRelease } from "../release-catalog.ts";
 import {
   CAMERA_FOV_DEG,
+  DISK_INNER_RADIUS,
+  DISK_LIGHT_RADIUS,
+  DISK_OUTER_RADIUS,
   DRAG_CLICK_THRESHOLD_PX,
   HOVERED_PLATE_SCALE,
+  LENSING_RADIUS,
+  SCHWARZSCHILD_RADIUS,
   SELECTED_PLATE_SCALE,
+  SHADOW_RADIUS,
   computeFocusDistance,
   computeOverviewDistance,
   computeViewOffset,
@@ -45,13 +50,15 @@ import {
   type RectBounds,
 } from "./layout.ts";
 import {
-  DISK_FRAGMENT_SHADER,
-  DISK_VERTEX_SHADER,
-  GLOW_FRAGMENT_SHADER,
-  GLOW_VERTEX_SHADER,
+  BLACK_HOLE_FRAGMENT_SHADER,
+  BLACK_HOLE_PLACEHOLDER_FRAGMENT_SHADER,
+  BLACK_HOLE_VERTEX_SHADER,
   PLATE_FRAGMENT_SHADER,
   PLATE_VERTEX_SHADER,
 } from "./shaders.ts";
+
+// Duration of the crossfade from the stand-in shadow to the ray-traced black hole.
+const BLACK_HOLE_FADE_MS = 600;
 
 export interface OrrerySceneOptions {
   canvas: HTMLCanvasElement;
@@ -136,6 +143,12 @@ function rgbColorVector(hex: string): Vector3 {
   return new Vector3(r, g, b);
 }
 
+// The black-hole shader adds light in linear space and encodes its output back to sRGB.
+function linearColorVector(hex: string): Vector3 {
+  const [r, g, b] = hexToRgbUnit(hex);
+  return new Vector3(r ** 2.2, g ** 2.2, b ** 2.2);
+}
+
 function buildPlateLabel(element: HTMLElement, release: OrreryRelease): void {
   element.replaceChildren();
   const year = document.createElement("b");
@@ -160,10 +173,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   } = options;
 
   const palette = {
-    hot: rgbColorVector(ORRERY_COLORS.diskHot),
-    gold: rgbColorVector(ORRERY_COLORS.gold),
     ember: rgbColorVector(ORRERY_COLORS.ember),
-    deep: rgbColorVector(ORRERY_COLORS.emberDeep),
     bone: rgbColorVector(ORRERY_COLORS.bone),
     bright: rgbColorVector(ORRERY_COLORS.boneBright),
   };
@@ -215,61 +225,86 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     });
     geometriesToDispose.push(starGeometry);
     materialsToDispose.push(starMaterial);
-    scene.add(new Points(starGeometry, starMaterial));
+    const stars = new Points(starGeometry, starMaterial);
+    // Draw stars first so the opaque inner disk can hide the stars behind it.
+    stars.renderOrder = -1;
+    scene.add(stars);
   }
 
-  // Black hole: event core, accretion disk, photon ring
+  // Black hole. The opaque shadow sphere writes depth, so orbit lines behind the shadow stay hidden.
+  // The lensing sphere runs the ray tracer. It draws the disk, its lensed images, and the photon ring.
   {
-    const coreGeo = new SphereGeometry(1, 64, 32);
+    const coreGeo = new SphereGeometry(SHADOW_RADIUS, 64, 32);
     const coreMat = new MeshBasicMaterial({ color: ORRERY_COLORS.core });
     geometriesToDispose.push(coreGeo);
     materialsToDispose.push(coreMat);
     scene.add(new Mesh(coreGeo, coreMat));
   }
 
-  const diskMat = new ShaderMaterial({
+  const blackHoleMat = new ShaderMaterial({
+    name: "black-hole",
     uniforms: {
       uTime: { value: 0 },
-      uInner: { value: 1.45 },
-      uOuter: { value: 3.7 },
-      uHot: { value: palette.hot },
-      uGold: { value: palette.gold },
-      uEmber: { value: palette.ember },
-      uDeep: { value: palette.deep },
+      uRs: { value: SCHWARZSCHILD_RADIUS },
+      uDiskIn: { value: DISK_INNER_RADIUS / SCHWARZSCHILD_RADIUS },
+      uDiskOut: { value: DISK_OUTER_RADIUS / SCHWARZSCHILD_RADIUS },
+      uLightRadius: { value: DISK_LIGHT_RADIUS / SCHWARZSCHILD_RADIUS },
+      uBound: { value: LENSING_RADIUS / SCHWARZSCHILD_RADIUS },
+      uExposure: { value: 1.4 },
+      uOmega: { value: 1.1 },
+      uMaxSteps: { value: 128 },
+      uEdgeRays: { value: 5 },
+      uCrossings: { value: 2 },
+      uOctaves: { value: 5 },
+      uOpacity: { value: 0 },
+      uHot: { value: linearColorVector(ORRERY_COLORS.diskHot) },
+      uGold: { value: linearColorVector(ORRERY_COLORS.gold) },
+      uEmber: { value: linearColorVector(ORRERY_COLORS.ember) },
+      uDeep: { value: linearColorVector(ORRERY_COLORS.emberDeep) },
     },
-    vertexShader: DISK_VERTEX_SHADER,
-    fragmentShader: DISK_FRAGMENT_SHADER,
+    vertexShader: BLACK_HOLE_VERTEX_SHADER,
+    fragmentShader: BLACK_HOLE_FRAGMENT_SHADER,
+    // Premultiplied output adds disk light and lets opaque gas cover the stars and far plates behind it.
     transparent: true,
-    blending: AdditiveBlending,
+    premultipliedAlpha: true,
+    blending: NormalBlending,
+    // Back faces give one fragment for each covered pixel, also when the camera is inside the sphere.
+    side: BackSide,
+    // The shadow sphere is nearer than these back faces. Depth testing would hide the disk in front of the shadow.
+    depthTest: false,
     depthWrite: false,
-    side: DoubleSide,
   });
-  {
-    const diskGeo = new RingGeometry(1.45, 3.7, 256, 6).rotateX(-Math.PI / 2);
-    geometriesToDispose.push(diskGeo);
-    materialsToDispose.push(diskMat);
-    scene.add(new Mesh(diskGeo, diskMat));
-  }
-
-  const glowMat = new ShaderMaterial({
+  // The ray-tracer shader takes a long time to compile on some GPUs. A small stand-in shader shows the
+  // dark shadow first. The ray tracer compiles in the background and then fades in over the stand-in.
+  const placeholderMat = new ShaderMaterial({
     uniforms: {
-      uTime: { value: 0 },
-      uTilt: { value: 1 },
-      uHot: { value: palette.hot },
-      uGold: { value: palette.gold },
-      uEmber: { value: palette.ember },
+      uRs: blackHoleMat.uniforms.uRs!,
+      uLightRadius: blackHoleMat.uniforms.uLightRadius!,
+      uOpacity: { value: 1 },
+      uGold: blackHoleMat.uniforms.uGold!,
+      uEmber: blackHoleMat.uniforms.uEmber!,
     },
-    vertexShader: GLOW_VERTEX_SHADER,
-    fragmentShader: GLOW_FRAGMENT_SHADER,
+    vertexShader: BLACK_HOLE_VERTEX_SHADER,
+    fragmentShader: BLACK_HOLE_PLACEHOLDER_FRAGMENT_SHADER,
     transparent: true,
-    blending: AdditiveBlending,
+    premultipliedAlpha: true,
+    blending: NormalBlending,
+    side: BackSide,
+    depthTest: false,
     depthWrite: false,
   });
-  const glowGeo = new PlaneGeometry(10, 10);
-  geometriesToDispose.push(glowGeo);
-  materialsToDispose.push(glowMat);
-  const glow = new Mesh(glowGeo, glowMat);
-  scene.add(glow);
+  const lensGeo = new SphereGeometry(LENSING_RADIUS, 64, 32);
+  geometriesToDispose.push(lensGeo);
+  materialsToDispose.push(blackHoleMat, placeholderMat);
+  // Create the stand-in before the ray-tracer mesh so its lower object id draws first during the crossfade.
+  const placeholderMesh = new Mesh(lensGeo, placeholderMat);
+  scene.add(placeholderMesh);
+  const blackHoleMesh = new Mesh(lensGeo, blackHoleMat);
+  let blackHoleState: "placeholder" | "fading" | "live" = "placeholder";
+  let blackHoleRevealStart = 0;
+  let blackHoleCompileTimer = 0;
+  let disposed = false;
+  canvas.dataset.blackHole = blackHoleState;
 
   labelLayer.replaceChildren();
 
@@ -289,12 +324,14 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
   let flight: ActiveFlight | null = null;
 
   const scheduleDemandRender = () => {
-    if (!reducedMotionQuery.matches || demandRafId || document.hidden) {
+    if (disposed || !reducedMotionQuery.matches || demandRafId || document.hidden) {
       return;
     }
     demandRafId = window.requestAnimationFrame((now) => {
       demandRafId = 0;
-      renderFrame(now, false);
+      if (!disposed) {
+        renderFrame(now, false);
+      }
     });
   };
 
@@ -730,10 +767,19 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     camera.updateMatrixWorld();
     camUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
 
-    diskMat.uniforms.uTime!.value = simTime;
-    glowMat.uniforms.uTime!.value = simTime;
-    glow.quaternion.copy(camera.quaternion);
-    glowMat.uniforms.uTilt!.value = 1 - Math.abs(tmpC.copy(camera.position).normalize().y) * 0.75;
+    blackHoleMat.uniforms.uTime!.value = simTime;
+    if (blackHoleState === "fading") {
+      const k = reducedMotionQuery.matches ? 1 : Math.min(1, Math.max(0, (now - blackHoleRevealStart) / BLACK_HOLE_FADE_MS));
+      blackHoleMat.uniforms.uOpacity!.value = k;
+      placeholderMat.uniforms.uOpacity!.value = 1 - k;
+      if (k >= 1) {
+        scene.remove(placeholderMesh);
+        blackHoleState = "live";
+      }
+      if (canvas.dataset.blackHole !== blackHoleState) {
+        canvas.dataset.blackHole = blackHoleState;
+      }
+    }
 
     for (const body of bodies) {
       if (advanceMotion && !body.paused) {
@@ -940,8 +986,43 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
     flyTo(initialPose, 2400);
   }
 
+  // Compile the ray tracer after the first frame, so the plates and the stand-in show first.
+  // compileAsync polls the GPU compile status, so the page stays responsive while the shader compiles.
+  function compileBlackHole(): void {
+    blackHoleCompileTimer = 0;
+    if (disposed || renderer.getContext().isContextLost()) {
+      return;
+    }
+    const staging = new Scene();
+    staging.add(blackHoleMesh);
+    try {
+      void renderer
+        .compileAsync(staging, camera, scene)
+        .then(() => {
+          const gl = renderer.getContext();
+          if (disposed || gl.isContextLost()) {
+            return;
+          }
+          const compiled = renderer.info.programs?.find((entry) => entry.name === blackHoleMat.name);
+          if (!compiled?.program || !gl.getProgramParameter(compiled.program as WebGLProgram, gl.LINK_STATUS)) {
+            return;
+          }
+          scene.add(blackHoleMesh);
+          blackHoleRevealStart = performance.now();
+          blackHoleState = "fading";
+          scheduleDemandRender();
+        })
+        .catch(() => {
+          // Keep the stand-in shadow if background shader compilation fails.
+        });
+    } catch {
+      // Keep the stand-in shadow if background shader compilation throws.
+    }
+  }
+
   renderFrame(performance.now(), false);
   syncLoopState();
+  blackHoleCompileTimer = window.setTimeout(compileBlackHole, 0);
 
   return {
     setSelected(slug: string) {
@@ -981,6 +1062,8 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       handleRelayout();
     },
     dispose() {
+      disposed = true;
+      window.clearTimeout(blackHoleCompileTimer);
       cancelRafLoop();
       cancelDemandLoop();
       panelObserver.disconnect();
@@ -1012,6 +1095,7 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       labelLayer.replaceChildren();
       delete canvas.dataset.loop;
       delete canvas.dataset.renders;
+      delete canvas.dataset.blackHole;
     },
   };
 }

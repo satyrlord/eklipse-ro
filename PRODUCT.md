@@ -47,7 +47,8 @@ remain in a labeled archive group.
 
 - One responsive single-page experience with a space theme.
 - One WebGL black-hole Orrery renders when WebGL and default text sizing are
-  available.
+  available. A stand-in shadow shows until the ray-traced black hole is ready,
+  so a slow shader compile does not block the page.
 - One self-hosted static vector black-hole field renders in the base document
   when WebGL is unavailable, script loading fails, or text expands.
 - The first viewport presents the latest release with its cover as a direct
