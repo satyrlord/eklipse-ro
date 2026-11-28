@@ -31,7 +31,7 @@ for (const viewport of requiredViewports) {
     await expect(activeCard.locator(".primary-action")).toBeVisible();
     await expect(activeCard.locator(".primary-action")).toBeInViewport();
 
-    const labelSizes = await page.locator(".project-origin, .catalog-group h2, .release-meta, .primary-action, .orrery-legend .lg-hint")
+    const labelSizes = await page.locator(".text-link, .catalog-group h2, .release-meta, .primary-action, .orrery-legend .lg-hint")
       .evaluateAll((nodes) =>
         nodes
           .filter((node) => getComputedStyle(node).display !== "none" && node.getBoundingClientRect().height > 0)
@@ -44,6 +44,28 @@ for (const viewport of requiredViewports) {
     for (const label of labelSizes) {
       expect(label.fontSize, `${viewport.name}: ${label.text}`).toBeGreaterThanOrEqual(11);
     }
+
+    const headerLogoLoaded = await page.locator(".wordmark-logo").evaluate(
+      (node) => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0,
+    );
+    expect(headerLogoLoaded, `${viewport.name}: official logo image loaded`).toBe(true);
+
+    const typographyCheck = await page.evaluate(() => {
+      const projectLink = getComputedStyle(document.querySelector(".project-link")!);
+      const edition = getComputedStyle(document.querySelector(".release-title small")!);
+      const body = getComputedStyle(document.body);
+      return {
+        projectLinkTransform: projectLink.textTransform,
+        projectLinkFont: projectLink.fontFamily,
+        editionFont: edition.fontFamily,
+        bodyFont: body.fontFamily,
+      };
+    });
+    expect(typographyCheck.projectLinkTransform).toBe("none");
+    expect(typographyCheck.projectLinkFont).toContain("Inter");
+    expect(typographyCheck.editionFont).toContain("Inter");
+    expect(typographyCheck.editionFont).not.toMatch(/(?:^|,\s*)(?:"?georgia"?|"?times new roman"?|serif)\b/i);
+    expect(typographyCheck.bodyFont).toContain("Inter");
 
     session.assertClean();
   });
@@ -301,6 +323,19 @@ test("daisyUI action theme and static 404 page keep eklipse contract", async ({ 
   const returnLink = page.getByRole("link", { name: "Return to eklipse" });
   await expect(returnLink).toBeFocused();
   await expect(returnLink).toHaveAttribute("href", "/");
+  const returnTypography = await returnLink.evaluate((node) => {
+    const computed = getComputedStyle(node);
+    return {
+      textTransform: computed.textTransform,
+      fontFamily: computed.fontFamily,
+    };
+  });
+  expect(returnTypography.textTransform).toBe("none");
+  expect(returnTypography.fontFamily).toContain("Inter");
+  const errorLogoLoaded = await page.locator(".brand-logo").evaluate(
+    (node) => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0,
+  );
+  expect(errorLogoLoaded).toBe(true);
   const returnFocusStyle = await returnLink.evaluate((node) => {
     const computed = getComputedStyle(node);
     return {

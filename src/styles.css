@@ -58,16 +58,12 @@
   --orbit-faint: rgb(234 217 184 / 0.14);
   --focus: var(--bone-bright);
   --focus-contrast: var(--void);
-  --display: "Syne", "Trebuchet MS", sans-serif;
-  --body: "IBM Plex Sans", "Segoe UI", sans-serif;
-  --ambient: Georgia, "Times New Roman", serif;
-  --type-wordmark: 2.5rem;
-  --type-title: clamp(1.35rem, 1.8vw, 1.95rem);
-  --type-edition: 1rem;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --type-title: clamp(1.25rem, 1.9vw, 1.75rem);
   --type-body: 1rem;
-  --type-secondary: 0.875rem;
+  --type-ui: 0.875rem;
   --type-meta: 0.75rem;
-  --type-label: 0.69rem;
+  --type-label: 0.75rem;
   --gutter: 28px;
   --col: 252px;
   --panel-w: 372px;
@@ -94,10 +90,12 @@ body {
   overflow-x: clip;
   background: var(--void);
   color: var(--bone);
-  font-family: var(--body);
+  font-family: var(--font-sans);
   font-size: var(--type-body);
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv05" 1;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -158,11 +156,11 @@ iframe:focus-visible {
   padding: 0.65rem 1rem;
   background: var(--bone-bright);
   color: var(--void);
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--type-ui);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -286,47 +284,38 @@ iframe:focus-visible {
 
 .wordmark {
   margin: 0;
-  font-family: var(--display);
-  font-size: var(--type-wordmark);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 1;
   color: var(--bone-bright);
-  overflow-wrap: anywhere;
+}
+
+.wordmark-logo {
+  display: block;
+  width: min(100%, 152px);
+  height: auto;
 }
 
 .project-summary {
   margin: 0;
   max-width: 32ch;
-  font-size: var(--type-secondary);
+  font-size: var(--type-ui);
   line-height: 1.5;
   color: var(--muted);
   text-wrap: pretty;
-}
-
-.project-origin {
-  margin: 0;
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--faint);
 }
 
 .text-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: var(--type-ui);
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   text-decoration: underline 1px var(--faint);
-  text-underline-offset: 6px;
+  text-underline-offset: 5px;
   color: var(--bone-bright);
   width: fit-content;
   max-width: 100%;
@@ -350,11 +339,11 @@ iframe:focus-visible {
 
 .catalog-group h2 {
   margin: 0 0 0.25rem;
-  font-family: var(--display);
+  font-family: var(--font-sans);
   font-size: var(--type-label);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.15em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
   padding: 0.4rem 0;
@@ -392,7 +381,7 @@ iframe:focus-visible {
   height: 1.25rem;
   display: block;
   align-self: start;
-  margin-top: calc((var(--type-secondary) * 1.25 - 1.25rem) / 2);
+  margin-top: calc((var(--type-ui) * 1.3 - 1.25rem) / 2);
   object-fit: cover;
   outline: 1px solid var(--rule);
   outline-offset: -1px;
@@ -404,28 +393,29 @@ iframe:focus-visible {
 }
 
 .index-year {
-  font-family: var(--body);
+  font-family: var(--font-sans);
   font-size: var(--type-meta);
-  font-weight: 600;
-  line-height: 1;
+  font-weight: 500;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--faint);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
 }
 
 .index-name {
-  font-size: var(--type-secondary);
-  line-height: 1.25;
+  font-size: var(--type-ui);
+  line-height: 1.3;
   color: var(--bone);
   min-width: 0;
 }
 
 .index-name small {
   display: block;
-  margin-top: 3px;
-  font-family: var(--ambient);
+  margin-top: 2px;
+  font-family: var(--font-sans);
   font-style: italic;
   font-size: var(--type-meta);
+  font-weight: 400;
   line-height: 1.3;
   color: var(--faint);
 }
@@ -525,23 +515,22 @@ iframe:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: var(--type-meta);
+  font-weight: 500;
   line-height: 1.35;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 
 .release-title {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--font-sans);
   font-size: var(--type-title);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   color: var(--bone-bright);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -549,12 +538,12 @@ iframe:focus-visible {
 
 .release-title small {
   display: block;
-  margin-top: 0.38rem;
-  font-family: var(--ambient);
+  margin-top: 0.3rem;
+  font-family: var(--font-sans);
   font-style: italic;
-  font-size: var(--type-edition);
+  font-size: var(--type-ui);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -584,7 +573,8 @@ iframe:focus-visible {
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
   padding: 8px 0;
-  font-size: var(--type-secondary);
+  font-size: var(--type-ui);
+  font-weight: 500;
   line-height: 1.4;
   color: var(--bone);
   text-decoration: none;
@@ -648,12 +638,11 @@ iframe:focus-visible {
   border-radius: 0;
   box-shadow: none;
   text-decoration: none;
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--type-ui);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
   transition: background-color 180ms ease-out, color 180ms ease-out;
 }
 
@@ -675,26 +664,24 @@ iframe:focus-visible {
   justify-content: space-between;
   gap: 1rem 2rem;
   color: var(--bone);
-  font-family: var(--display);
+  font-family: var(--font-sans);
   font-size: var(--type-meta);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 
 .footer-brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem 1rem;
 }
 
-.footer-wordmark {
-  font-size: var(--type-edition);
-  font-weight: 800;
-  text-transform: none;
-  letter-spacing: -0.02em;
-  color: var(--bone-bright);
+.footer-logo {
+  display: block;
+  height: 1.75rem;
+  width: auto;
 }
 
 .footer-place {
@@ -724,12 +711,11 @@ iframe:focus-visible {
     align-items: center;
   }
 
-  .wordmark {
-    font-size: var(--type-title);
+  .wordmark-logo {
+    width: min(100%, 108px);
   }
 
-  .project-summary,
-  .project-origin {
+  .project-summary {
     grid-column: 1 / -1;
   }
 
@@ -737,7 +723,6 @@ iframe:focus-visible {
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
-    font-size: var(--type-label);
   }
 
   :root:not(.orrery-on):not(.text-expanded) .catalog-index {
@@ -761,7 +746,7 @@ iframe:focus-visible {
   }
 
   :root:not(.orrery-on):not(.text-expanded) .catalog-group h2 {
-    width: 4.8rem;
+    width: 5.5rem;
     flex: none;
     border: 0;
     border-left: 1px solid var(--rule);
@@ -798,7 +783,6 @@ iframe:focus-visible {
 
   :root:not(.orrery-on):not(.text-expanded) .index-name {
     white-space: nowrap;
-    font-size: var(--type-secondary);
   }
 
   :root:not(.orrery-on):not(.text-expanded) .index-name small {
@@ -852,7 +836,6 @@ iframe:focus-visible {
   overflow-wrap: anywhere;
 }
 
-:root.text-expanded .wordmark,
 :root.text-expanded .release-title,
 :root.text-expanded .text-link,
 :root.text-expanded .primary-action,
@@ -861,7 +844,10 @@ iframe:focus-visible {
   white-space: normal;
 }
 
-:root.text-expanded .wordmark,
+:root.text-expanded .wordmark-logo {
+  width: min(100%, 152px);
+}
+
 :root.text-expanded .release-title {
   font-size: var(--type-title);
   line-height: 1.15;
@@ -942,12 +928,11 @@ html.orrery-on .orrery-labels span {
 }
 
 html.orrery-on .plabel {
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--type-meta);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
   color: var(--bone-bright);
   background: var(--scrim);
   padding: 6px 8px;
@@ -956,11 +941,11 @@ html.orrery-on .plabel {
 
 html.orrery-on .plabel b {
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 500;
   margin-right: 0.5em;
-  font-family: var(--body);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
 }
 
 html.orrery-on .orrery-leftfade {
@@ -1046,17 +1031,9 @@ html.orrery-on .release-cover-link {
   width: 76px;
 }
 
-html.orrery-on .release-title {
-  font-size: var(--type-title);
-  line-height: 0.96;
-}
-
-html.orrery-on .release-title small {
-  font-size: var(--type-edition);
-}
-
 html.orrery-on .release-description {
-  font-size: var(--type-secondary);
+  font-size: var(--type-ui);
+  line-height: 1.55;
 }
 
 html.orrery-on .primary-action {
@@ -1066,15 +1043,14 @@ html.orrery-on .primary-action {
 html.orrery-on .panel-back {
   min-height: 44px;
   padding-inline: 4px;
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--type-ui);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
   color: var(--bone-bright);
   text-decoration: underline 1px var(--faint);
-  text-underline-offset: 6px;
+  text-underline-offset: 5px;
 }
 
 html.orrery-on .panel-back:hover {
@@ -1094,12 +1070,11 @@ html.orrery-on .orrery-legend {
   justify-content: center;
   gap: 6px 10px;
   pointer-events: none;
-  font-family: var(--display);
-  font-size: var(--type-label);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--type-meta);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
   color: var(--bone);
 }
 
@@ -1137,9 +1112,13 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
     gap: 0.2rem;
   }
 
+  html.orrery-on .wordmark-logo {
+    width: min(100%, 120px);
+  }
+
   html.orrery-on .project-summary {
-    font-size: var(--type-meta);
-    line-height: 1.35;
+    font-size: 0.8125rem;
+    line-height: 1.45;
   }
 
   html.orrery-on .catalog-index {
@@ -1207,19 +1186,15 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
     );
   }
 
-  html.orrery-on .wordmark {
-    font-size: var(--type-title);
+  html.orrery-on .wordmark-logo {
+    width: min(100%, 108px);
   }
 
   html.orrery-on .project-summary {
     grid-column: 1 / -1;
-    max-width: none;
-    font-size: var(--type-meta);
-    line-height: 1.35;
-  }
-
-  html.orrery-on .project-origin {
-    grid-column: 1 / -1;
+    max-width: 56ch;
+    font-size: 0.8125rem;
+    line-height: 1.45;
   }
 
   html.orrery-on .project-link {
@@ -1227,8 +1202,6 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
-    font-size: var(--type-label);
-    letter-spacing: 0.08em;
     white-space: nowrap;
   }
 
@@ -1259,14 +1232,12 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
   }
 
   html.orrery-on .catalog-group h2 {
-    width: 4.8rem;
+    width: 5.5rem;
     flex: none;
     border: 0;
     border-left: 1px solid var(--rule);
     padding: 0 8px;
     margin: 0 6px 0 0;
-    font-size: var(--type-label);
-    line-height: 1.3;
     scroll-snap-align: start;
   }
 
@@ -1301,7 +1272,6 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
 
   html.orrery-on .index-name {
     white-space: nowrap;
-    font-size: var(--type-secondary);
   }
 
   /* The cover, year, and group heading identify each strip item, so the edition line stays in the release sheet */
@@ -1344,12 +1314,7 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
     width: 52px;
   }
 
-  html.orrery-on .release-title {
-    font-size: var(--type-title);
-  }
-
   html.orrery-on .release-title small {
-    font-size: var(--type-secondary);
     margin-top: 2px;
   }
 
@@ -1362,12 +1327,11 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
     padding: 0 12px;
     border: 1px solid var(--rule);
     color: var(--bone-bright);
-    font-family: var(--display);
-    font-size: var(--type-label);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: var(--type-ui);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
   }
 
   html.orrery-on .sheet-toggle:hover {
@@ -1379,7 +1343,7 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
   }
 
   html.orrery-on .release-description {
-    font-size: var(--type-secondary);
+    font-size: var(--type-ui);
     line-height: 1.5;
   }
 
@@ -1390,7 +1354,7 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
   html.orrery-on .orrery-legend {
     left: 16px;
     right: 16px;
-    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 124px);
+    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 104px);
     bottom: auto;
     justify-content: flex-start;
   }
@@ -1398,6 +1362,17 @@ html.orrery-on .orrery-legend .lg-hint.is-quiet {
   html.orrery-on .orrery-legend .lg-hint {
     justify-content: flex-start;
     width: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .wordmark-logo,
+  html.orrery-on .wordmark-logo {
+    width: min(100%, 92px);
+  }
+
+  html.orrery-on .project-link {
+    font-size: 0.8125rem;
   }
 }
 

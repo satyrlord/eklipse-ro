@@ -7,7 +7,7 @@ import {
   currentReleaseLedger,
 } from "./helpers/release-ledger.ts";
 import { orreryReleases } from "../src/release-catalog.ts";
-import { attribute, document, elements, hasClass, html, textContent } from "./helpers/site-fixture.ts";
+import { attribute, document, elements, hasClass, html, notFoundDocument, textContent } from "./helpers/site-fixture.ts";
 
 function normalizedText(node: Element): string {
   return textContent(node).replace(/\s+/g, " ").trim();
@@ -80,10 +80,10 @@ test("the archive ledger keeps exact URLs, titles, labels, and no players", () =
     releases.flatMap((release) => elements(release, "button")).filter((btn) => hasClass(btn, "sheet-toggle")).length,
     0,
   );
-  // One cover per release card and one derived thumbnail per index row. No other images.
+  // One cover per release card, one derived thumbnail per index row, plus the header and footer official logo.
   const indexImages = elements(document.getElementById("catalog-index")!, "img");
   assert.equal(indexImages.length, orreryReleases.length);
-  assert.equal(elements(document, "img").length, orreryReleases.length * 2);
+  assert.equal(elements(document, "img").length, orreryReleases.length * 2 + 2);
 });
 
 test("the latest release comes first with a linked cover and visible Bandcamp action", () => {
@@ -173,12 +173,23 @@ test("only the three verified original-remaster pairs carry relation links", () 
   ]);
 });
 
-test("base document has a static vector black hole, single h1, no inline styles, and accurate place copy", () => {
-  assert.equal(elements(document, "h1").length, 1);
+test("base document has a static vector black hole, official logo, single h1, no inline styles, and factual copy", () => {
+  const headings = elements(document, "h1");
+  assert.equal(headings.length, 1);
+  const headerLogo = elements(headings[0]!, "img")[0]!;
+  assert.equal(attribute(headerLogo, "src"), "/assets/eklipse-logo.png");
+  assert.equal(attribute(headerLogo, "alt"), "eklipse");
+  const footerLogo = elements(document.querySelector("footer")!, "img")[0]!;
+  assert.equal(attribute(footerLogo, "src"), "/assets/eklipse-logo.png");
+  assert.equal(attribute(footerLogo, "alt"), "eklipse");
+  const errorLogo = elements(notFoundDocument, "img")[0]!;
+  assert.equal(attribute(errorLogo, "src"), "/assets/eklipse-logo.png");
+  assert.equal(attribute(errorLogo, "alt"), "eklipse");
   assert.equal(elements(document, "svg").filter((svg) => hasClass(svg, "space-backdrop")).length, 1);
   assert.doesNotMatch(html, /\sstyle=/i, "HTML markup must not contain inline style attributes");
-  assert.match(html, /Since 2001/);
-  assert.match(html, /Iasi, now Brasov/);
+  assert.doesNotMatch(html, /project-origin/);
+  assert.doesNotMatch(html, /Since 2001|Iasi, now Brasov/);
+  assert.match(html, /Brasov, Romania/);
   assert.match(html, /The 2008 tracks remastered, plus new ones\./);
   assert.doesNotMatch(html, /breaktrance|definitive edition|eclectic mix/i, "descriptions stay factual, not templated genre lists");
   assert.doesNotMatch(html, /All concepts/i);

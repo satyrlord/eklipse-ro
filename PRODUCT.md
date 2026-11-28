@@ -66,8 +66,7 @@ remain in a labeled archive group.
   and loads at most one Bandcamp player at a time.
 - At 760px and below in the Orrery view, the release panel becomes a
   collapsible bottom sheet above a horizontal catalog index. The mobile view
-  keeps the project summary, location line, and inline archive relation links
-  visible.
+  keeps the project summary and inline archive relation links visible.
 - All links open in the same browser tab.
 - English is the sole interface and metadata language.
 - A short project description and a short description for every current release.
@@ -83,9 +82,10 @@ remain in a labeled archive group.
 ## Brand Commitments
 
 - Artist name: eklipse. Always lowercase.
+- Brand mark: Display the official graphical eklipse logo.
 - Location: Brașov, Romania.
 - Origin: Iași, Romania, in 2001.
-- Visible interface copy uses `Iasi` and `Brasov` for the project location.
+- Visible footer copy uses `Brasov, Romania` for the project location.
 - Space is the main visual subject.
 - Official Bandcamp artwork is the primary release evidence. It is not a page
   background.

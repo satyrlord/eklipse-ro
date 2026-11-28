@@ -113,7 +113,7 @@ test("cPanel clears every site-owned deployment path before it copies the build"
 });
 
 test("stable stylesheets and font files require cache revalidation", () => {
-  const scopeStart = htaccess.indexOf('<FilesMatch "^(404\\.css|fonts\\.css|(?:syne|ibm-plex-sans)-latin-ext-[0-9]+\\.woff2)$">');
+  const scopeStart = htaccess.indexOf('<FilesMatch "^(404\\.css|fonts\\.css|inter(?:-italic)?-latin(?:-ext)?\\.woff2)$">');
   const scopeEnd = htaccess.indexOf("</FilesMatch>", scopeStart);
   assert.notEqual(scopeStart, -1, "the stable-asset cache scope must exist");
   assert.notEqual(scopeEnd, -1, "the stable-asset cache scope must close");

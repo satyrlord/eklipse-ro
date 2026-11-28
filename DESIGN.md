@@ -21,54 +21,48 @@ colors:
   hover-tint: "rgb(234 217 184 / 0.05)"
   orbit-faint: "rgb(234 217 184 / 0.14)"
 typography:
-  wordmark:
-    fontFamily: "Syne, Trebuchet MS, sans-serif"
-    fontSize: "2.5rem"
-    fontWeight: 800
-    lineHeight: 0.9
-    letterSpacing: "-0.04em"
   title:
-    fontFamily: "Syne, Trebuchet MS, sans-serif"
-    fontSize: "clamp(1.35rem, 1.8vw, 1.95rem)"
-    fontWeight: 800
-    lineHeight: 0.96
-    letterSpacing: "-0.035em"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.25rem, 1.9vw, 1.75rem)"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.025em"
   edition:
-    fontFamily: "Georgia, Times New Roman, serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.25
-    letterSpacing: "0"
-  body:
-    fontFamily: "IBM Plex Sans, Segoe UI, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.55
-    letterSpacing: "normal"
-  secondary:
-    fontFamily: "IBM Plex Sans, Segoe UI, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.3
+    letterSpacing: "0"
+  body:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.6
     letterSpacing: "normal"
+  ui:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: "0"
   meta:
-    fontFamily: "IBM Plex Sans, Segoe UI, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1.35
+    letterSpacing: "0.01em"
+  label:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: "0.04em"
-  label:
-    fontFamily: "Syne, Trebuchet MS, sans-serif"
-    fontSize: "0.69rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.12em"
+    lineHeight: 1.25
+    letterSpacing: "0.08em"
   error-display:
-    fontFamily: "Syne, Trebuchet MS, sans-serif"
-    fontSize: "clamp(3rem, 8vw, 4.5rem)"
-    fontWeight: 800
-    lineHeight: 0.92
-    letterSpacing: "-0.035em"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 6.5vw, 3.75rem)"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.03em"
 rounded:
   sharp: "0"
   orbital: "50%"
@@ -81,7 +75,7 @@ components:
   primary-action:
     backgroundColor: "{colors.ember}"
     textColor: "{colors.void}"
-    typography: "{typography.label}"
+    typography: "{typography.ui}"
     rounded: "{rounded.sharp}"
     minHeight: "3.25rem"
     padding: "0.75rem 1.1rem"
@@ -108,8 +102,8 @@ components:
 
 eklipse Orrery arranges the eleven official releases around a central WebGL
 black hole. Release year determines orbit radius along a broken radial axis.
-The left column holds the wordmark, summary, origin line, Bandcamp project link,
-and catalog index.
+The left column holds the official logo, summary, Bandcamp project link, and
+catalog index.
 The right panel presents the selected release, its paired relation link, its
 lazy Bandcamp player, and the direct Bandcamp action link.
 
@@ -143,8 +137,8 @@ no separate per-release accent colors.
 - **Panel** (`rgb(11 10 8 / 0.96)`): Use for the floating release panel and
   collapsible mobile sheet.
 - **Bone** (`#ead9b8`): Use for body text, star particles, and orbit lines.
-- **Bright Bone** (`#f8ead0`): Use for wordmark, active titles, primary hover
-  surface, and global focus outlines.
+- **Bright Bone** (`#f8ead0`): Use for active titles, primary controls, primary
+  hover surface, and global focus outlines.
 - **Muted / Faint** (`rgb(234 217 184 / 0.74)` and `0.6`): Use for secondary
   metadata and year labels.
 - **Rule** (`rgb(234 217 184 / 0.24)`): Use for panel borders and index
@@ -160,22 +154,34 @@ keep zero border radius. Only black-hole geometry and orbits are circular.
 
 ## Typography
 
-- **Pressure Display Font:** `Syne` 700–800 (`Trebuchet MS` fallback) for the
-  wordmark, panel release titles, index group headers, and utility labels.
-- **Ambient Edition Font:** `Georgia` italic (`Times New Roman` fallback) for
-  secondary edition subtitles such as `(remastered edition)` and
-  `(original version)`.
-- **Body Font:** `IBM Plex Sans` 400–600 (`Segoe UI` fallback) for summaries,
-  descriptions, and tabular years.
+The site uses one self-hosted sans-serif family, `Inter`, with optical sizing
+enabled (`font-optical-sizing: auto`) and the `cv05` lowercase `l` tail
+feature. The site uses no serif fonts.
 
-`public/assets/fonts.css` owns the self-hosted `Syne` and `IBM Plex Sans` font
-files for the main page and the error page.
+- **Brand Mark:** `public/assets/eklipse-logo.png`, a transparent cutout of the
+  official color logo, identifies the project in the header, footer, and error
+  page.
+- **Release Titles:** `Inter` 600 at `clamp(1.25rem, 1.9vw, 1.75rem)` with
+  `1.15` line height and `-0.025em` tracking.
+- **Edition Subtitles:** `Inter` 400 italic at `0.875rem` in the release panel
+  and `0.75rem` in the catalog index.
+- **Body and UI Controls:** `Inter` 400 at `1rem` (`1.6` line height) for base
+  descriptions. `Inter` 400–600 at `0.875rem` for summaries, index titles,
+  Bandcamp actions, and text links.
+- **Metadata and Group Headings:** `Inter` 500 at `0.75rem` for dates, years,
+  hover labels, and hints. `Inter` 600 uppercase (`0.08em` tracking) applies
+  only to the two catalog group headings (`Releases` and `Original versions`).
+
+`public/assets/fonts.css` owns the self-hosted `Inter` WOFF2 files for the main
+page and the error page.
 
 ### Typography Rules
 
 - Panel and base-document release titles wrap naturally using
   `text-wrap: balance`. They do not shrink onto one forced row.
-- Every functional label size stays at or above `0.69rem` (`11px`).
+- Text links and buttons keep normal case so `eklipse` stays lowercase in
+  `eklipse on Bandcamp` and `Return to eklipse`.
+- Every functional label size stays at or above `0.75rem` (`12px`).
 - Release dates and index or hover years use `font-variant-numeric: tabular-nums`.
 
 ## Layout and Orrery Components

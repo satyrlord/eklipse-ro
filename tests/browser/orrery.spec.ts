@@ -59,7 +59,7 @@ test("phone bottom sheet starts collapsed and expands on toggle", async ({ page 
   const session = await openSite(page);
 
   await expect(page.locator(".site-header .project-summary")).toBeVisible();
-  await expect(page.locator(".site-header .project-origin")).toBeVisible();
+  await expect(page.locator(".project-origin")).toHaveCount(0);
   const stripScrollLeft = await page.locator("#catalog-index").evaluate((node) => node.scrollLeft);
   expect(stripScrollLeft).toBe(0);
 

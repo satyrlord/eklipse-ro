@@ -33,11 +33,10 @@ test("the shared font stylesheet owns every used font file", async () => {
     };
   });
   const expected = [
-    { family: "Syne", style: "normal", weight: "600", display: "swap", source: "/assets/syne-latin-ext-600.woff2" },
-    { family: "Syne", style: "normal", weight: "700", display: "swap", source: "/assets/syne-latin-ext-700.woff2" },
-    { family: "Syne", style: "normal", weight: "800", display: "swap", source: "/assets/syne-latin-ext-800.woff2" },
-    { family: "IBM Plex Sans", style: "normal", weight: "400", display: "swap", source: "/assets/ibm-plex-sans-latin-ext-400.woff2" },
-    { family: "IBM Plex Sans", style: "normal", weight: "600", display: "swap", source: "/assets/ibm-plex-sans-latin-ext-600.woff2" },
+    { family: "Inter", style: "normal", weight: "400 700", display: "swap", source: "/assets/inter-latin-ext.woff2" },
+    { family: "Inter", style: "normal", weight: "400 700", display: "swap", source: "/assets/inter-latin.woff2" },
+    { family: "Inter", style: "italic", weight: "400", display: "swap", source: "/assets/inter-italic-latin-ext.woff2" },
+    { family: "Inter", style: "italic", weight: "400", display: "swap", source: "/assets/inter-italic-latin.woff2" },
   ];
   const bySource = (left: { source: string }, right: { source: string }) => left.source.localeCompare(right.source);
   assert.deepEqual(fontFaces.toSorted(bySource), expected.toSorted(bySource));
@@ -47,8 +46,7 @@ test("the shared font stylesheet owns every used font file", async () => {
 
 test("self-hosted font and runtime licenses ship with the site assets", async () => {
   await Promise.all([
-    access(new URL("../public/assets/licenses/syne-OFL-1.1.txt", import.meta.url)),
-    access(new URL("../public/assets/licenses/ibm-plex-sans-OFL-1.1.txt", import.meta.url)),
+    access(new URL("../public/assets/licenses/inter-OFL-1.1.txt", import.meta.url)),
     access(new URL("../public/assets/licenses/three-MIT.txt", import.meta.url)),
   ]);
 });
@@ -56,6 +54,7 @@ test("self-hosted font and runtime licenses ship with the site assets", async ()
 test("every release ships a full 1200px cover, a derived orbit texture, and a derived index thumbnail", async () => {
   await Promise.all([
     access(new URL("../public/assets/favicon.svg", import.meta.url)),
+    access(new URL("../public/assets/eklipse-logo.png", import.meta.url)),
     ...orreryReleases.flatMap((release) => [
       access(new URL(`../public/assets/covers/${release.cover}`, import.meta.url)),
       access(new URL(`../public/assets/covers/orbit/${release.cover}`, import.meta.url)),
