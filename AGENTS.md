@@ -151,9 +151,9 @@ not prove full STE compliance. Report the review method and its limits.
 
 - Give every change an objective check.
 - Run `npm test` for source and policy tests.
-- Run `npm run build` for a clean production build when `dist/` is safe to
-  regenerate.
-- When tracked `dist/` files are dirty, build to an ignored path with
+- Run `npm run build` for a clean production build. Git ignores `dist/`, and
+  the `deploy` branch holds the published output.
+- To keep an existing `dist/` folder, build to an ignored path with
   `npm run build -- --outDir tmp/quality-dist`.
 - Use a real browser with the production build for layout, keyboard, focus,
   image, iframe, and console evidence.

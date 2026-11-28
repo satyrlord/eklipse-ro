@@ -35,8 +35,8 @@ authorizes the repair.
    Completion criterion: Every selected command exists in `package.json`.
 3. Inspect `git status --short` before a build.
    Completion criterion: The build target is safe for the current worktree.
-4. Build to an ignored `tmp/` output path when tracked `dist/` files are dirty.
-   Completion criterion: A dirty tracked `dist/` is not overwritten.
+4. Build to an ignored `tmp/` output path to keep an existing `dist/` folder.
+   Completion criterion: An existing `dist/` folder is not overwritten.
 5. Mark each required check as configured, blocked, or not available.
    Completion criterion: Every required check has one status.
 
@@ -58,7 +58,7 @@ Run these checks in order. Use the commands from `package.json`.
 6. Run `npm run build` when `dist/` is safe to regenerate.
    Completion criterion: The build result is recorded.
 7. Otherwise run `npm run build -- --outDir tmp/quality-dist`.
-   Completion criterion: The dirty-worktree build writes only to ignored output.
+   Completion criterion: The build writes only to ignored output.
 8. Check every external anchor against the Bandcamp allowlist.
    Completion criterion: Each external anchor is allowed or reported.
 9. Allow internal fragment anchors.

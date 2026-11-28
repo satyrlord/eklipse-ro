@@ -82,10 +82,10 @@ catalog identifiers.
    Completion criterion: The focused test result is recorded.
 2. Run `npm test`.
    Completion criterion: The full test result is recorded.
-3. Run `npm run build` when tracked `dist/` is clean.
+3. Run `npm run build` when the ignored `dist/` folder is safe to regenerate.
    Completion criterion: The clean build result is recorded.
 4. Otherwise run `npm run build -- --outDir tmp/catalog-<slug>`.
-   Completion criterion: The dirty-worktree build writes only to ignored output.
+   Completion criterion: The build writes only to ignored output.
 5. Use [verify-site](../verify-site/SKILL.md) for production-browser evidence.
    Completion criterion: Browser evidence or a clear blocker is recorded.
 6. Re-read the changed source, template, test, and product documents.

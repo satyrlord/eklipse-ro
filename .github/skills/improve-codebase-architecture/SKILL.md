@@ -129,7 +129,7 @@ a boundary, a verification method, and a strength.
    evidence.
 8. Run `npm test` for source, policy, or test changes.
    Completion criterion: The configured test command passes, or the failure is recorded.
-9. Build to an ignored `tmp/` path when tracked `dist/` files are dirty.
+9. Build to an ignored `tmp/` path to keep an existing `dist/` folder.
    Completion criterion: The build result does not overwrite user-owned
    generated output.
 10. Use [verify-site](../verify-site/SKILL.md) for browser-visible changes.

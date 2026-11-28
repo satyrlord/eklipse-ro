@@ -19,11 +19,11 @@ preview server and records browser evidence.
    inputs are available.
 2. Inspect `git status --short` before you build.
    Completion criterion: The selected build output is safe for the current worktree.
-3. Use `npm run build` when tracked `dist/` files are clean.
+3. Use `npm run build` when the ignored `dist/` folder is safe to regenerate.
    Completion criterion: The clean build result is recorded.
-4. Use `npm run build -- --outDir tmp/verify-<slug>` when tracked `dist/` files
-   are dirty.
-   Completion criterion: The dirty-worktree build writes only to ignored output.
+4. Use `npm run build -- --outDir tmp/verify-<slug>` to keep an existing
+   `dist/` folder.
+   Completion criterion: The build writes only to ignored output.
 5. Use `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` to serve
    the selected build.
    Completion criterion: The selected build is available at the exact local
