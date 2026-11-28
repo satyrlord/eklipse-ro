@@ -31,7 +31,7 @@ ErrorDocument 405 /404.html
   ExpiresByType application/javascript "access plus 1 year"
 </IfModule>
 
-<FilesMatch "^(404\.css|fonts\.css|inter(?:-italic)?-latin(?:-ext)?\.woff2)$">
+<FilesMatch "^(404\.css|fonts\.css|(?:syne|ibm-plex-sans)-latin-ext-[0-9]+\.woff2)$">
   <IfModule mod_expires.c>
     ExpiresByType text/css "access plus 0 seconds"
     ExpiresByType font/woff2 "access plus 0 seconds"
