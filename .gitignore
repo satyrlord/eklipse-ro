@@ -7,8 +7,7 @@ test-results/
 eklipse-deploy.zip
 tmp/
 .impeccable/
-# GitHub Actions force-adds Vite output for cPanel deployment.
-# Do not commit dist locally. Local commits of dist conflict with the bot.
+# GitHub Actions publishes Vite output to the deploy branch for cPanel.
 dist/
 .codex/
 .agents/

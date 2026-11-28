@@ -172,7 +172,9 @@ not prove full STE compliance. Report the review method and its limits.
 ## Deployment
 
 The deployment target is `/home/eklipse/public_html`. The GitHub workflow in
-[build-dist.yml](.github/workflows/build-dist.yml) builds and publishes `dist/`.
+[build-dist.yml](.github/workflows/build-dist.yml) builds `dist/` and publishes
+it with `.cpanel.yml` to the `deploy` branch. The `main` branch does not track
+`dist/`. The cPanel repository must check out the `deploy` branch.
 The hosting setup requires a cPanel cron to deploy the managed repository.
 Local files do not prove that the cron runs on the host.
 The [cPanel task](.cpanel.yml) clears site-owned assets and root files before

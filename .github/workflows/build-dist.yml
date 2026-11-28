@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - "dist/**"
 
 permissions:
   contents: write
@@ -32,13 +30,24 @@ jobs:
       - run: npm run ci
       - run: npm run build
 
-      - name: Commit production output
+      - name: Publish production output to the deploy branch
         run: |
-          git add -f dist
-          if git diff --cached --quiet -- dist; then
-            exit 0
-          fi
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Build production output"
-          git push
+          if git ls-remote --exit-code --heads origin deploy > /dev/null; then
+            git fetch origin deploy
+            git worktree add -B deploy tmp/deploy origin/deploy
+          else
+            git worktree add --orphan -b deploy tmp/deploy
+          fi
+          find tmp/deploy -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist tmp/deploy/dist
+          cp .cpanel.yml tmp/deploy/.cpanel.yml
+          cd tmp/deploy
+          git add -A -f
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Build production output from ${GITHUB_SHA}"
+          git push origin deploy
