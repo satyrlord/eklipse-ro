@@ -176,6 +176,8 @@ The deployment target is `/home/eklipse/public_html`. The GitHub workflow in
 it with `.cpanel.yml` to the `deploy` branch. The `main` branch does not track
 `dist/`. The cPanel repository must check out the `deploy` branch.
 The hosting setup requires a cPanel cron to deploy the managed repository.
+The cron command must use `branch=deploy`. The `main` branch has no `dist/`
+folder, so a deployment from `main` empties the public site.
 Local files do not prove that the cron runs on the host.
 The [cPanel task](.cpanel.yml) clears site-owned assets and root files before
 it copies the build. Keep removed site-owned root paths in the cleanup command.
