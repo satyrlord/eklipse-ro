@@ -1,0 +1,92 @@
+:root {
+  color-scheme: dark;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv05" 1;
+  -webkit-font-smoothing: antialiased;
+  --void: #080706;
+  --bone: #ead9b8;
+  --bone-bright: #f8ead0;
+  --ember: #ff6748;
+  background: var(--void);
+  color: var(--bone-bright);
+}
+
+body {
+  min-width: 0;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--ember) 10%, transparent), transparent 35%),
+    var(--void);
+}
+
+main {
+  width: min(88vw, 36rem);
+  padding-block: 4rem;
+  overflow-wrap: anywhere;
+}
+
+.brand {
+  margin: 0 0 2.25rem;
+  line-height: 0;
+}
+
+.brand-logo {
+  display: block;
+  width: min(100%, 152px);
+  height: auto;
+}
+
+h1 {
+  margin: 0;
+  max-width: 12ch;
+  font-family: inherit;
+  font-size: clamp(2.25rem, 6.5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+main > p:not(.brand) {
+  margin: 1.5rem 0 2rem;
+  color: var(--bone);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.1rem;
+  background: var(--ember);
+  color: var(--void);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+
+a:hover {
+  background: var(--bone-bright);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--bone-bright);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px var(--void);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a {
+    transition: none;
+  }
+}
