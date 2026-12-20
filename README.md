@@ -52,9 +52,15 @@ override selects KaTeX 0.19.1 to keep the
 [inherited option handling fix](https://github.com/advisories/GHSA-238p-pmpm-9mq7).
 Parent-scoped overrides on `nyc@18.0.0`, `rimraf@6.1.4`, and
 `test-exclude@8.0.0` select `glob` 14.0.6, `rimraf` 6.1.4, and `minimatch`
-11.0.9 to resolve
-[GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) and
-[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+11.0.19 to resolve
+[GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
+[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), and
+[GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w).
+`minimatch` 11.0.19 also resolves GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8,
+and GHSA-x3pc-7mcg-p4r2. These advisories are in the
+[upstream advisory list](https://github.com/isaacs/minimatch/security/advisories).
+After you change the `minimatch` version, run `npm update minimatch`. This
+command refreshes the lockfile entry that `glob` uses.
 Remove each override when its parent dependency requires a safe version. Use
 `npm audit` to check direct dependencies and their dependencies after an
 update.
