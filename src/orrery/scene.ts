@@ -563,6 +563,11 @@ export function createOrreryScene(options: OrrerySceneOptions): OrrerySceneApi {
       applyLimits(pose.mode);
       controls.enabled = true;
       controls.update();
+      camera.updateMatrixWorld();
+      for (const body of bodies) {
+        body.mesh.quaternion.copy(camera.quaternion);
+        body.mesh.updateMatrixWorld();
+      }
       scheduleDemandRender();
       return;
     }
