@@ -185,9 +185,7 @@ test("reduced motion stops the animation loop and responds to live media changes
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(canvas).toHaveAttribute("data-loop", "running");
   const runningBefore = await canvas.evaluate((node) => Number((node as HTMLElement).dataset.renders ?? 0));
-  await page.waitForTimeout(150);
-  const runningAfter = await canvas.evaluate((node) => Number((node as HTMLElement).dataset.renders ?? 0));
-  expect(runningAfter).toBeGreaterThan(runningBefore);
+  await expect.poll(() => canvas.evaluate((node) => Number((node as HTMLElement).dataset.renders ?? 0))).toBeGreaterThan(runningBefore);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(canvas).toHaveAttribute("data-loop", "idle");
