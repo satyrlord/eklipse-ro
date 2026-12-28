@@ -30,7 +30,7 @@
     "@types/node": "26.6.12",
     "@types/three": "0.187.0",
     "@vitest/coverage-v8": "5.1.2",
-    "fallow": "3.59.0",
+    "fallow": "4.0.1",
     "jsdom": "31.3.0",
     "markdownlint-cli2": "0.24.2",
     "nyc": "18.0.0",
